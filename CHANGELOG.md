@@ -9,7 +9,7 @@ All notable sanitized milestones for **LGUXa12-on-LGG7** (`LM-G710VM` / `judyln`
 - Removed pre-authorized ADB keys, unauthorized early ADB triggers, diagnostic services (`ux10_flight_recorder`, `ux10_post_apex_diag`), `pstore` boot export, and `ux10_oobe_autoskip` from `release` builds (isolated in `judyln_debug.prop` / `init.judyln_ux10_debug.rc` for `--build-type debug`).
 - Restored exact `newc` CPIO symlinks (`init -> /system/bin/init`, `default.prop -> prop.default`) and removed trace `busybox` from `release` boot ramdisk.
 - Switched `ux10_service-wifi.jar` and `ux10_immvibed` to on-the-fly generation via `patch_service_wifi.py` and `patch_immvibed.py` (no proprietary binaries committed to Git); added `--vendor-img` forwarding in `merge_and_debloat.sh` and vendor image auto-discovery.
-- Added MIT `LICENSE` (with GPLv2 kernel notice), `patches/lge_res_overlay/README.md`, Release large-image packaging guide, GPLv2 kernel provenance, and anti-brick / single-device disclosure documentation.
+- Added MIT `LICENSE` (with GPLv2 kernel notice), `patches/lge_res_overlay/README.md`, GPLv2 kernel provenance, and anti-brick / single-device disclosure documentation.
 
 ## Stability & Hardware Bring-Up
 - **microSD / TF Card (`mmc0`)**: Added `patches/kernel/0001-mmc-sd-uhs-fallback.patch` with progressive fallback (`UHS-I → 3.3V HS 4-bit → 3.3V HS 1-bit → 25MHz DS 1-bit`) using DMA-safe `mmc_app_sd_status()` probing.

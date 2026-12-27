@@ -9,7 +9,7 @@ Build scripts and patches for porting **Android 12 (LG UX 10)** from **LG Velvet
 >
 > 1. **Use at Your Own Risk**: This is an unofficial community porting project provided without warranty of any kind. Flashing may brick your device, cause data loss, corrupt calibration partitions, or void your warranty. You assume all risks.
 > 2. **Do NOT Flash on `LM-G710TM` (T-Mobile)**: The `G710TM` uses a separate ABL/RSA signing chain; forcing this image onto it will hard-brick the device (`scripts/stage1_device/check_g710vm.ps1` includes a built-in model check).
-> 3. **Stock Android 10 (`30d` or newer) Required as Base**: This port relies on the stock Android 10 `/vendor` partition (VNDK 29). The physical `/vendor` partition is never modified during flashing or runtime.
+> 3. **Stock Android 10 (`30d` or newer) Required as Base**: This port relies on the stock Android 10 `/vendor` partition (VNDK 29; tested with base firmware `G710AWM30d_00_OPEN_CA_OP_1113.kdz` and donor firmware `G910EMW30l_00_0505.kdz`). The physical `/vendor` partition is never modified during flashing or runtime.
 > 4. **Back Up Critical Partitions & Keep a Fallback Slot**: Keep your other A/B slot on intact stock Android 10 for easy rollback. Before making any changes, back up `modemst1`, `modemst2`, `fsg`, `fsc`, `ftm`, `persist`, `drm`, `abl`, `xbl`, `tz`, and `OP` via QFIL or root.
 > 5. **Do NOT Copy Someone Else's EDL 9008 Sector Offsets**: GPT partition offsets may differ across regional or firmware variants. Flash **by partition name via Fastboot** (`vbmeta_<slot>`, `boot_<slot>`, `system_<slot>`), or read your own device's GPT in **QFIL Partition Manager** and flash by partition name.
 
@@ -69,7 +69,7 @@ Build scripts accept `--build-type release|debug` (default: `release`) to separa
 ```text
 LGUXa12-on-LGG7/
 ├── LICENSE                         # MIT License (with GPLv2 notice for kernel patches)
-├── CHANGELOG.md                    # Release changelog
+├── CHANGELOG.md                    # Changelog
 ├── README.md                       # Documentation (Chinese)
 ├── README.en.md                    # Documentation (English)
 ├── config.env                      # Device constants, partition size caps & forbidden partitions
@@ -102,59 +102,23 @@ LGUXa12-on-LGG7/
 
 ---
 
-## 4. Flashing Prebuilt Release Images
+## 4. Building from Source
 
-If you download prebuilt images from GitHub Releases, verify their checksums and decompress them before flashing to your target slot.
+This repository does not distribute prebuilt system images. Obtain the required donor and base firmware legally and build the images locally using the steps below.
 
-### 4.1 Verify & Decompress
-
-`system_port.img` in Releases is compressed with `zstd` (split into `.part00`, `.part01`, etc. when larger than GitHub's 2 GiB file limit). Both **BakaSU-rooted** and **non-root** `boot` images are provided—pick one:
-
-```bash
-# Linux / WSL2
-sha256sum -c SHA256SUMS.txt
-# If split into parts, reassemble the .zst archive first:
-cat system_port.img.zst.part* > system_port.img.zst
-zstd -d system_port.img.zst -o system_port.img
-```
-
-```powershell
-# Windows PowerShell SHA256 check
-Get-FileHash -Algorithm SHA256 .\system_port.img.zst*, .\boot_port_enforcing*.img, .\vbmeta_disabled.img
-```
-
-### 4.2 Flash Target Slot (Example: Slot `_b`)
-
-Confirm your device is a bootloader-unlocked `LM-G710VM` (not `G710TM`) running stock Android 10 (`30d` or newer) on the target slot, then flash only these 3 partitions:
-
-```powershell
-fastboot flash --disable-verity --disable-verification vbmeta_b vbmeta_disabled.img
-fastboot flash boot_b boot_port_enforcing.img
-fastboot flash system_b system_port.img
-fastboot set_active b
-fastboot reboot
-```
-
-- **QFIL / EDL 9008 Tip**: If Fastboot is unstable over USB 3.0, switch QFIL storage type to **`ufs` (4096-byte sectors—never `emmc`)**, open **Partition Manager** to read your device's live partition table, then right-click and flash `vbmeta_b`, `boot_b`, and `system_b` by name.
-- **Partitions Never to Touch**: `vendor`, `dtbo`, `abl`, `xbl`, `xbl_config`, `tz`, `modem`, `modemst1`, `modemst2`, `fsg`, `fsc`, `ftm`, `laf`, `persist`, `drm`, `OP`, `gpt`.
-- **Enabling USB Debugging**: `release` builds disable ADB by default. Once on the home screen, go to **Settings → About phone → Software information**, tap **Build number** 7 times to unlock Developer Options, enable **USB debugging**, and authorize your host PC.
-
----
-
-## 5. Building from Source
-
-### 5.1 Environment & Required Inputs
+### 4.1 Environment & Required Inputs
 
 - **Host**: Linux, or Windows 10/11 + WSL2 (Ubuntu); `stage1_device` and `stage5_triage` scripts run in Windows PowerShell.
 - **Local Input Files** (place under `artifacts/` in the repo root):
-  - `artifacts/input/<Velvet_A12_30x>.kdz`: Official LG Velvet 4G (`LM-G910EMW`) Android 12 KDZ firmware
+  - `artifacts/input/G910EMW30l_00_0505.kdz`: Official LG Velvet 4G (`LM-G910EMW`) Android 12 donor KDZ firmware (tested version)
+  - Target-slot base firmware on the device: official LG G7 Android 10 KDZ (tested with `G710AWM30d_00_OPEN_CA_OP_1113.kdz`, providing the unmodified stock `/vendor`)
   - `artifacts/input/boot_judyln_4.9.337.img`: Base `judyln` Linux 4.9.337 `boot.img`
   - `artifacts/input/com.android.vndk.v29.apex`: Android 10 VNDK v29 APEX package
   - `artifacts/tools/bin/busybox_arm64`: Statically linked AArch64 `busybox` binary
   - `artifacts/input/vendor_a.img`: Stock LG G7 Android 10 `vendor` backup from your device (auto-discovered if saved under `artifacts/backups/<timestamp>/vendor_a.img` by `backup_critical.ps1`, or passed via `--vendor-img`)
   - `artifacts/input/Via.apk` (optional): Preinstalled as a lightweight browser if present; skipped otherwise
 
-### 5.2 Build Steps (WSL2 / Linux)
+### 4.2 Build Steps (WSL2 / Linux)
 
 ```bash
 # 1. Install dependencies and unpack the donor KDZ
@@ -187,6 +151,24 @@ The scripts automatically validate outputs against `config.env`:
 - `artifacts/out/system_port.img`: must be smaller than `4,508,876,800 B` (partition hard cap `4,756,340,736 B`), passing both `e2fsck -fn` and `secilc` compilation
 - `artifacts/out/boot_port_enforcing.img`: `<= 67,108,864 B` (64 MiB)
 - `artifacts/out/vbmeta_disabled.img`: `4,096 B` (`AVB0`, `flags=3`)
+
+---
+
+## 5. Flashing Target Slot (Example: Slot `_b`)
+
+Confirm your device is a bootloader-unlocked `LM-G710VM` (not `G710TM`) running stock Android 10 (`30d` or newer; tested with `G710AWM30d_00_OPEN_CA_OP_1113.kdz`) on the target slot, then flash only these 3 partitions from your build output directory:
+
+```powershell
+fastboot flash --disable-verity --disable-verification vbmeta_b artifacts\out\vbmeta_disabled.img
+fastboot flash boot_b artifacts\out\boot_port_enforcing.img
+fastboot flash system_b artifacts\out\system_port.img
+fastboot set_active b
+fastboot reboot
+```
+
+- **QFIL / EDL 9008 Tip**: If Fastboot is unstable over USB 3.0, switch QFIL storage type to **`ufs` (4096-byte sectors—never `emmc`)**, open **Partition Manager** to read your device's live partition table, then right-click and flash `vbmeta_b`, `boot_b`, and `system_b` by name.
+- **Partitions Never to Touch**: `vendor`, `dtbo`, `abl`, `xbl`, `xbl_config`, `tz`, `modem`, `modemst1`, `modemst2`, `fsg`, `fsc`, `ftm`, `laf`, `persist`, `drm`, `OP`, `gpt`.
+- **Enabling USB Debugging**: `release` builds disable ADB by default. Once on the home screen, go to **Settings → About phone → Software information**, tap **Build number** 7 times to unlock Developer Options, enable **USB debugging**, and authorize your host PC.
 
 ---
 

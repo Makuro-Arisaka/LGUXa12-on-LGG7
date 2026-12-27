@@ -9,7 +9,7 @@
 >
 > 1. **风险自担**：本项目为非官方社区移植研究，不提供任何担保。刷机可能导致设备变砖、数据丢失、校准分区损坏或保修失效，请自行承担全部风险。
 > 2. **切勿刷入 `LM-G710TM`（T-Mobile 版）**：`G710TM` 采用独立的 ABL/RSA 签名链，强刷会直接变砖（`scripts/stage1_device/check_g710vm.ps1` 已内置型号拦截）。
-> 3. **底层需为官方 Android 10（`30d` 及以上）**：移植系统依赖原厂 Android 10 的 `/vendor` 分区（VNDK 29），刷入与运行全程不会修改物理 `/vendor` 分区。
+> 3. **底层需为官方 Android 10（`30d` 及以上）**：移植系统依赖原厂 Android 10 的 `/vendor` 分区（VNDK 29，实测底包为 `G710AWM30d_00_OPEN_CA_OP_1113.kdz`，供体固件为 `G910EMW30l_00_0505.kdz`），刷入与运行全程不会修改物理 `/vendor` 分区。
 > 4. **先备份关键分区并保留备用槽位**：建议保留另一 A/B 槽位为完好官方 Android 10，便于随时切换回滚；动手前请先通过 QFIL 或 Root 备份 `modemst1`、`modemst2`、`fsg`、`fsc`、`ftm`、`persist`、`drm`、`abl`、`xbl`、`tz`、`OP`。
 > 5. **请勿照搬他人的 9008 扇区起始地址**：不同地区或版本固件的 GPT 分区偏移可能不同。请使用 **Fastboot 按分区名刷入**（`vbmeta_<slot>`、`boot_<slot>`、`system_<slot>`），或在 **QFIL Partition Manager 中读取本机 GPT 后按分区名刷写**。
 
@@ -101,59 +101,23 @@ LGUXa12-on-LGG7/
 
 ---
 
-## 4. 使用预编译 Release 镜像刷机
+## 4. 从源码自行构建
 
-如果你直接从 GitHub Releases 下载编译好的镜像，请先校验哈希并解压，再刷入目标槽位。
+本仓库不分发预编译系统镜像，请自行准备合法的供体与底包固件后按以下步骤本地构建。
 
-### 4.1 校验与解压
-
-Releases 中的 `system_port.img` 采用 `zstd` 压缩（体积较大时会拆分为 `.part00`、`.part01` 等分卷），`boot` 镜像提供含 **BakaSU Root** 与**无 Root** 两个版本，任选其一即可：
-
-```bash
-# Linux / WSL2
-sha256sum -c SHA256SUMS.txt
-# 若下载的是分卷文件，先合并为完整 .zst：
-cat system_port.img.zst.part* > system_port.img.zst
-zstd -d system_port.img.zst -o system_port.img
-```
-
-```powershell
-# Windows PowerShell 校验哈希
-Get-FileHash -Algorithm SHA256 .\system_port.img.zst*, .\boot_port_enforcing*.img, .\vbmeta_disabled.img
-```
-
-### 4.2 刷入目标槽位（以 `_b` 槽为例）
-
-确认手机为已解锁 Bootloader 的 `LM-G710VM`（非 `G710TM`），且目标槽位底包为官方 Android 10（`30d` 及以上）后，仅需刷写以下 3 个分区：
-
-```powershell
-fastboot flash --disable-verity --disable-verification vbmeta_b vbmeta_disabled.img
-fastboot flash boot_b boot_port_enforcing.img
-fastboot flash system_b system_port.img
-fastboot set_active b
-fastboot reboot
-```
-
-- **QFIL / 9008 刷入提示**：若电脑 USB 3.0 端口下 Fastboot 连接不稳定，可在 QFIL 中将存储类型设为 **`ufs`（4096 字节扇区，切勿选 `emmc`）**，打开 **Partition Manager** 读取本机分区表后，按名称找到 `vbmeta_b`、`boot_b`、`system_b` 分别右键刷入对应镜像。
-- **切勿触碰的分区**：`vendor`、`dtbo`、`abl`、`xbl`、`xbl_config`、`tz`、`modem`、`modemst1`、`modemst2`、`fsg`、`fsc`、`ftm`、`laf`、`persist`、`drm`、`OP`、`gpt`。
-- **开启 USB 调试**：`release` 版开机后默认关闭 ADB。进入桌面后，前往 **设置 → 关于手机 → 软件信息**，连续点击**内部版本号**开启开发者选项，再进入**开发者选项 → 开启 USB 调试**并在手机弹窗中允许电脑连接。
-
----
-
-## 5. 从源码自行构建
-
-### 5.1 环境与所需文件
+### 4.1 环境与所需文件
 
 - **环境**：Linux，或 Windows 10/11 + WSL2（Ubuntu）；`stage1_device` 与 `stage5_triage` 脚本在 Windows PowerShell 下运行。
 - **准备本地输入文件**（按以下路径放入项目根目录下的 `artifacts/`）：
-  - `artifacts/input/<Velvet_A12_30x>.kdz`：LG Velvet 4G（`LM-G910EMW`）Android 12 官方 KDZ 固件
+  - `artifacts/input/G910EMW30l_00_0505.kdz`：LG Velvet 4G（`LM-G910EMW`）Android 12 官方 KDZ 供体固件（实测版本）
+  - 手机目标槽位底包：LG G7 官方 Android 10 KDZ（实测底包为 `G710AWM30d_00_OPEN_CA_OP_1113.kdz`，用于提供未修改的原厂 `/vendor`）
   - `artifacts/input/boot_judyln_4.9.337.img`：`judyln` Linux 4.9.337 基础 `boot.img`
   - `artifacts/input/com.android.vndk.v29.apex`：Android 10 VNDK v29 APEX 包
   - `artifacts/tools/bin/busybox_arm64`：静态编译的 AArch64 `busybox` 二进制
   - `artifacts/input/vendor_a.img`：从本机备份出的 LG G7 官方 Android 10 `vendor` 分区镜像（若已用 `backup_critical.ps1` 备份到 `artifacts/backups/<时间戳>/vendor_a.img`，脚本会自动查找，也可通过 `--vendor-img` 指定路径）
   - `artifacts/input/Via.apk`（可选）：若存在则预装为轻量浏览器，不存在自动跳过
 
-### 5.2 构建步骤（WSL2 / Linux）
+### 4.2 构建步骤（WSL2 / Linux）
 
 ```bash
 # 1. 安装构建依赖并解包供体 KDZ
@@ -186,6 +150,24 @@ bash scripts/stage4_boot/build_enforcing_boot.sh \
 - `artifacts/out/system_port.img`：体积需小于 `4,508,876,800 B`（分区硬上限 `4,756,340,736 B`），并通过 `e2fsck -fn` 与 `secilc` 策略编译检查
 - `artifacts/out/boot_port_enforcing.img`：`<= 67,108,864 B`（64 MiB）
 - `artifacts/out/vbmeta_disabled.img`：`4,096 B`（`AVB0`，`flags=3`）
+
+---
+
+## 5. 刷入目标槽位（以 `_b` 槽为例）
+
+确认手机为已解锁 Bootloader 的 `LM-G710VM`（非 `G710TM`），且目标槽位底包为官方 Android 10（`30d` 及以上，实测使用 `G710AWM30d_00_OPEN_CA_OP_1113.kdz`）后，从构建产物目录仅需刷写以下 3 个分区：
+
+```powershell
+fastboot flash --disable-verity --disable-verification vbmeta_b artifacts\out\vbmeta_disabled.img
+fastboot flash boot_b artifacts\out\boot_port_enforcing.img
+fastboot flash system_b artifacts\out\system_port.img
+fastboot set_active b
+fastboot reboot
+```
+
+- **QFIL / 9008 刷入提示**：若电脑 USB 3.0 端口下 Fastboot 连接不稳定，可在 QFIL 中将存储类型设为 **`ufs`（4096 字节扇区，切勿选 `emmc`）**，打开 **Partition Manager** 读取本机分区表后，按名称找到 `vbmeta_b`、`boot_b`、`system_b` 分别右键刷入对应镜像。
+- **切勿触碰的分区**：`vendor`、`dtbo`、`abl`、`xbl`、`xbl_config`、`tz`、`modem`、`modemst1`、`modemst2`、`fsg`、`fsc`、`ftm`、`laf`、`persist`、`drm`、`OP`、`gpt`。
+- **开启 USB 调试**：`release` 版开机后默认关闭 ADB。进入桌面后，前往 **设置 → 关于手机 → 软件信息**，连续点击**内部版本号**开启开发者选项，再进入**开发者选项 → 开启 USB 调试**并在手机弹窗中允许电脑连接。
 
 ---
 
