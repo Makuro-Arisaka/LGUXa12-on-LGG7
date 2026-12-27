@@ -68,7 +68,8 @@ Build scripts accept `--build-type release|debug` (default: `release`) to separa
 
 ```text
 LGUXa12-on-LGG7/
-├── LICENSE                         # MIT License (with GPLv2 notice for kernel patches)
+├── LICENSE                         # MIT License
+├── NOTICE                          # Dual-licensing scope & GPLv2 notice
 ├── CHANGELOG.md                    # Changelog
 ├── README.md                       # Documentation (Chinese)
 ├── README.en.md                    # Documentation (English)
@@ -141,6 +142,7 @@ bash scripts/stage4_boot/build_or_patch_boot.sh \
     --boot artifacts/input/boot_judyln_4.9.337.img
 
 # 4. (Optional) Swap in a custom 4.9.337 Image.gz and pack boot_port_enforcing.img
+# Add --with-ksu when packing a BakaSU-rooted kernel
 bash scripts/stage4_boot/build_enforcing_boot.sh \
     --build-type release \
     --base-boot artifacts/out/boot_port.img \
@@ -174,7 +176,7 @@ fastboot reboot
 
 ## 6. Kernel Source (GPLv2) & Credits
 
-All Linux kernel patches (`patches/kernel/*.patch`), config fragments (`patches/kernel/*.fragment`), and compiled kernel images are licensed under the **GNU General Public License v2.0 (GPLv2)**. All other scripts, C++ bridge source, overlay resources, and documentation are licensed under the [MIT License](./LICENSE).
+All Linux kernel patches (`patches/kernel/*.patch`), config fragments (`patches/kernel/*.fragment`), and compiled kernel images are licensed under the **GNU General Public License v2.0 (GPLv2)**. All other scripts, C++ bridge source, overlay resources, and documentation are licensed under the [MIT License](./LICENSE) (see [NOTICE](./NOTICE) for full scope details).
 
 ### 6.1 Kernel Baseline & Patches
 

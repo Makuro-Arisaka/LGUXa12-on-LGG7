@@ -1136,7 +1136,12 @@ try {
     $backupDir = Resolve-RepoPath -RepoRoot $repoRoot -RelativeOrAbsolute $cfg['BACKUP_DIR']
     $logsRoot = Resolve-RepoPath -RepoRoot $repoRoot -RelativeOrAbsolute $cfg['LOGS_DIR']
     $sysPath = if ([string]::IsNullOrWhiteSpace($SystemImg)) { Resolve-RepoPath -RepoRoot $repoRoot -RelativeOrAbsolute $cfg['OUT_SYSTEM_IMG'] } else { [System.IO.Path]::GetFullPath($SystemImg) }
-    $bootPath = if ([string]::IsNullOrWhiteSpace($BootImg)) { Resolve-RepoPath -RepoRoot $repoRoot -RelativeOrAbsolute $cfg['OUT_BOOT_IMG'] } else { [System.IO.Path]::GetFullPath($BootImg) }
+    $bootPath = if ([string]::IsNullOrWhiteSpace($BootImg)) {
+        $enforcingCandidate = Resolve-RepoPath -RepoRoot $repoRoot -RelativeOrAbsolute 'artifacts/out/boot_port_enforcing.img'
+        if (Test-Path -LiteralPath $enforcingCandidate) { $enforcingCandidate } else { Resolve-RepoPath -RepoRoot $repoRoot -RelativeOrAbsolute $cfg['OUT_BOOT_IMG'] }
+    } else {
+        [System.IO.Path]::GetFullPath($BootImg)
+    }
     $vbmetaPath = if ([string]::IsNullOrWhiteSpace($VbmetaImg)) { Resolve-RepoPath -RepoRoot $repoRoot -RelativeOrAbsolute $cfg['OUT_VBMETA_IMG'] } else { [System.IO.Path]::GetFullPath($VbmetaImg) }
 
     # Mode B: Flash + Capture (unless -CaptureOnly)

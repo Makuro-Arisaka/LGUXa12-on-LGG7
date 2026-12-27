@@ -138,12 +138,18 @@ discover_kdz() {
         return 1
     fi
     if [[ "${prof}" == "a12" ]]; then
-        found="$(find "${dir}" -maxdepth 2 -type f -iname '*30*.kdz' | sort | head -n 1 || true)"
+        found="$(find "${dir}" -maxdepth 2 -type f -iname '*G910*30*.kdz' | sort | head -n 1 || true)"
+        if [[ -z "${found}" ]]; then
+            found="$(find "${dir}" -maxdepth 2 -type f -iname '*30*.kdz' ! -iname '*G710*' | sort | head -n 1 || true)"
+        fi
     else
-        found="$(find "${dir}" -maxdepth 2 -type f -iname '*20*.kdz' | sort | head -n 1 || true)"
+        found="$(find "${dir}" -maxdepth 2 -type f -iname '*G910*20*.kdz' | sort | head -n 1 || true)"
+        if [[ -z "${found}" ]]; then
+            found="$(find "${dir}" -maxdepth 2 -type f -iname '*20*.kdz' ! -iname '*G710*' | sort | head -n 1 || true)"
+        fi
     fi
     if [[ -z "${found}" ]]; then
-        found="$(find "${dir}" -maxdepth 2 -type f -iname '*.kdz' | sort | head -n 1 || true)"
+        found="$(find "${dir}" -maxdepth 2 -type f -iname '*.kdz' ! -iname '*G710*' | sort | head -n 1 || true)"
     fi
     if [[ -n "${found}" ]]; then
         printf '%s\n' "${found}"

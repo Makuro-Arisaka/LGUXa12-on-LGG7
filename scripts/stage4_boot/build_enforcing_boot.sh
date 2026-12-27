@@ -2,9 +2,8 @@
 # ==============================================================================
 # scripts/stage4_boot/build_enforcing_boot.sh
 # Builds an SELinux enforcing boot image (release-hardened by default) preserving
-# androidboot.android_dt_dir, kernelsu.preinit=0, kernel_dtb, and optional R29
-# Image.gz kernel replacement. Never overwrites boot_port_r21_permissive.img or
-# boot_port_enforcing_r22.img archives.
+# androidboot.android_dt_dir, optional kernelsu.preinit=0, kernel_dtb, and
+# optional replacement Image.gz kernel. Never overwrites protected rollback archives.
 #
 # Strict LF line endings.
 # ==============================================================================
@@ -27,9 +26,11 @@ fi
 export PATH="$TOOLS_ABS/bin:$PATH"
 
 BUILD_TYPE="release"
+WITH_KSU=0
 BASE_BOOT=""
 KERNEL_IMG=""
 OUT_BOOT="$REPO_ROOT/${OUT_DIR:-artifacts/out}/boot_port_enforcing.img"
+DEFAULT_PORT_BOOT="$REPO_ROOT/${OUT_BOOT_IMG:-artifacts/out/boot_port.img}"
 BOOT_CAP_BYTES="${TARGET_BOOT_MAX_BYTES:-67108864}"
 ARCHIVE_PERM="$REPO_ROOT/${OUT_DIR:-artifacts/out}/boot_port_r21_permissive.img"
 ARCHIVE_R22="$REPO_ROOT/${OUT_DIR:-artifacts/out}/boot_port_enforcing_r22.img"
@@ -40,7 +41,8 @@ Usage: $(basename "$0") [options]
 
 Options:
   --build-type <release|debug>  Build track (default: release; sanitizes ramdisk props/rc/init)
-  --base-boot <path>            Input base boot.img (default: boot_port_enforcing.img or boot_port_r21_permissive.img)
+  --with-ksu                    Ensure kernelsu.preinit=0 is present and verified in cmdline
+  --base-boot <path>            Input base boot.img (default: artifacts/out/boot_port.img or boot_port_enforcing.img)
   --kernel <path>               Optional replacement kernel (Image.gz or raw Image)
   --output <path>               Output boot image path (default: artifacts/out/boot_port_enforcing.img)
   -h, --help                    Show this help message
@@ -52,6 +54,10 @@ while [[ $# -gt 0 ]]; do
         --build-type)
             BUILD_TYPE="${2:-}"
             shift 2
+            ;;
+        --with-ksu)
+            WITH_KSU=1
+            shift
             ;;
         --base-boot)
             BASE_BOOT="${2:-}"
@@ -87,10 +93,12 @@ resolve_abs() {
 }
 
 if [[ -z "$BASE_BOOT" ]]; then
-    if [[ -f "$OUT_BOOT" ]]; then
+    if [[ -f "$DEFAULT_PORT_BOOT" ]]; then
+        BASE_BOOT="$DEFAULT_PORT_BOOT"
+    elif [[ -f "$OUT_BOOT" ]]; then
         BASE_BOOT="$OUT_BOOT"
     else
-        BASE_BOOT="$ARCHIVE_PERM"
+        BASE_BOOT="$DEFAULT_PORT_BOOT"
     fi
 fi
 
@@ -148,15 +156,13 @@ if [[ -n "$KERNEL_IMG" && ! -f "$KERNEL_IMG" ]]; then
 fi
 
 BASE_CMDLINE="$(read_cmdline_py "$BASE_BOOT")"
-echo "[INFO] Build type   : $BUILD_TYPE"
+REQUIRE_KSU_PREINIT=0
+if [[ "$WITH_KSU" -eq 1 || "$BASE_CMDLINE" == *"kernelsu.preinit=0"* ]]; then
+    REQUIRE_KSU_PREINIT=1
+fi
+echo "[INFO] Build type   : $BUILD_TYPE (with_ksu=$WITH_KSU, preserve_ksu_preinit=$REQUIRE_KSU_PREINIT)"
 echo "[INFO] Base boot    : $BASE_BOOT"
 echo "[INFO] Base cmdline : $BASE_CMDLINE"
-for required_tok in "androidboot.android_dt_dir=/proc/device-tree/nonexistent" "kernelsu.preinit=0"; do
-    if [[ "$BASE_CMDLINE" != *"$required_tok"* ]]; then
-        echo "[ERROR] Base boot missing required token: $required_tok" >&2
-        exit 1
-    fi
-done
 
 WORK="$(mktemp -d /tmp/ux10_enforcing_boot_XXXXXX)"
 cleanup() {
@@ -169,8 +175,8 @@ UNPACK_OUT="$(cd "$WORK" && "$MAGISKBOOT" unpack -h boot_in.img 2>&1)"
 echo "$UNPACK_OUT"
 
 ORIG_DTB_SZ="$(stat -c '%s' "$WORK/kernel_dtb" 2>/dev/null || echo 0)"
-if [[ "$ORIG_DTB_SZ" -ne 1244668 ]]; then
-    echo "[ERROR] Unexpected KERNEL_DTB_SZ in base boot: $ORIG_DTB_SZ (expected 1244668)" >&2
+if [[ "$ORIG_DTB_SZ" -le 0 ]]; then
+    echo "[ERROR] Missing or empty kernel_dtb in base boot: ORIG_DTB_SZ=$ORIG_DTB_SZ" >&2
     exit 1
 fi
 
@@ -188,16 +194,21 @@ fi
 EXPECTED_KERNEL_SHA="$(sha256sum "$WORK/kernel" | awk '{print $1}')"
 echo "[INFO] Expected raw kernel SHA256: $EXPECTED_KERNEL_SHA"
 
-# Edit cmdline: remove androidboot.selinux=permissive if present; keep required tokens
-python3 - "$WORK/header" <<'PYEOF'
+# Edit cmdline: remove androidboot.selinux=permissive; ensure required android_dt_dir (and optional kernelsu.preinit=0)
+python3 - "$WORK/header" "$REQUIRE_KSU_PREINIT" <<'PYEOF'
 import sys
 from pathlib import Path
 
 hdr_path = Path(sys.argv[1])
+req_ksu = sys.argv[2] == "1"
+dt_tok = "androidboot.android_dt_dir=/proc/device-tree/nonexistent"
+ksu_tok = "kernelsu.preinit=0"
+
 lines = hdr_path.read_text(encoding="utf-8").splitlines()
 out = []
 found_cmdline = False
 removed_tok = False
+injected = []
 for ln in lines:
     if ln.startswith("cmdline="):
         found_cmdline = True
@@ -205,10 +216,15 @@ for ln in lines:
         toks = [t for t in val.split() if t != "androidboot.selinux=permissive"]
         if len(toks) < len(val.split()):
             removed_tok = True
+        if dt_tok not in toks:
+            toks = [t for t in toks if not t.startswith("androidboot.android_dt_dir=")]
+            toks.append(dt_tok)
+            injected.append(dt_tok)
+        if req_ksu and ksu_tok not in toks:
+            toks = [t for t in toks if not t.startswith("kernelsu.preinit=")]
+            toks.append(ksu_tok)
+            injected.append(ksu_tok)
         new_val = " ".join(toks)
-        for req in ("androidboot.android_dt_dir=/proc/device-tree/nonexistent", "kernelsu.preinit=0"):
-            if req not in new_val:
-                raise SystemExit(f"[ERROR] Missing required token after edit: {req}")
         if "androidboot.selinux=permissive" in new_val:
             raise SystemExit("[ERROR] androidboot.selinux=permissive still present!")
         out.append(f"cmdline={new_val}")
@@ -220,7 +236,7 @@ if not found_cmdline:
 
 with hdr_path.open("w", encoding="utf-8", newline="\n") as fh:
     fh.write("\n".join(out) + "\n")
-print(f"[OK] Header cmdline enforcing verified (removed_permissive={removed_tok})")
+print(f"[OK] Header cmdline enforcing verified (removed_permissive={removed_tok}, injected={injected})")
 PYEOF
 
 # Sanitize ramdisk in release mode
@@ -436,12 +452,14 @@ if [[ "$FINAL_CMDLINE" == *"androidboot.selinux=permissive"* ]]; then
     echo "[ERROR] Repacked image still contains androidboot.selinux=permissive!" >&2
     exit 1
 fi
-for required_tok in "androidboot.android_dt_dir=/proc/device-tree/nonexistent" "kernelsu.preinit=0"; do
-    if [[ "$FINAL_CMDLINE" != *"$required_tok"* ]]; then
-        echo "[ERROR] Repacked image missing required token: $required_tok" >&2
-        exit 1
-    fi
-done
+if [[ "$FINAL_CMDLINE" != *"androidboot.android_dt_dir=/proc/device-tree/nonexistent"* ]]; then
+    echo "[ERROR] Repacked image missing required token: androidboot.android_dt_dir=/proc/device-tree/nonexistent" >&2
+    exit 1
+fi
+if [[ "$REQUIRE_KSU_PREINIT" -eq 1 && "$FINAL_CMDLINE" != *"kernelsu.preinit=0"* ]]; then
+    echo "[ERROR] Repacked image missing expected token: kernelsu.preinit=0" >&2
+    exit 1
+fi
 
 if [[ "$BUILD_TYPE" == "release" ]]; then
     (cd "$WORK/verify/r" && cpio -idmu < ../ramdisk.cpio 2>/dev/null || true)

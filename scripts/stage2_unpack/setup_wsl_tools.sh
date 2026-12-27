@@ -116,7 +116,7 @@ check_tools() {
     local missing=0
     local -a core_cmds=(
         python3 git mke2fs e2fsck dumpe2fs resize2fs debugfs
-        simg2img zstd unzip bc rsync jq curl file getfattr bsdtar
+        simg2img zstd unzip bc rsync jq curl file getfattr bsdtar secilc
     )
 
     log "Checking tool availability (TOOLS_DIR=${ABS_TOOLS_DIR})..."
@@ -221,6 +221,7 @@ if [[ "${SKIP_APT}" -eq 0 ]]; then
         "zlib1g-dev"
         "file"
         "attr"
+        "secilc"
         "libarchive-tools"
         "erofs-utils"
         "android-sdk-ext4-utils"

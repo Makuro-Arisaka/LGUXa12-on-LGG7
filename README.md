@@ -68,7 +68,8 @@
 
 ```text
 LGUXa12-on-LGG7/
-├── LICENSE                         # MIT 许可证（附内核补丁 GPLv2 说明）
+├── LICENSE                         # MIT 许可证
+├── NOTICE                          # 双许可范围与 GPLv2 内核补充说明
 ├── CHANGELOG.md                    # 版本变更记录
 ├── README.md                       # 项目说明文档
 ├── config.env                      # 机型常量、分区体积上限与禁刷分区列表
@@ -140,6 +141,7 @@ bash scripts/stage4_boot/build_or_patch_boot.sh \
     --boot artifacts/input/boot_judyln_4.9.337.img
 
 # 4.（可选）替换自定义编译的 4.9.337 内核 Image.gz 并打包 boot_port_enforcing.img
+# 若打包 BakaSU Root 内核，额外加上 --with-ksu
 bash scripts/stage4_boot/build_enforcing_boot.sh \
     --build-type release \
     --base-boot artifacts/out/boot_port.img \
@@ -173,7 +175,7 @@ fastboot reboot
 
 ## 6. 内核源码（GPLv2）与致谢
 
-仓库中的 Linux 内核补丁（`patches/kernel/*.patch`）、内核配置片段（`patches/kernel/*.fragment`）及编译生成的内核镜像遵循 **GNU General Public License v2.0（GPLv2）**；其余脚本、C++ 桥接源码、Overlay 资源与文档遵循 [MIT License](./LICENSE)。
+仓库中的 Linux 内核补丁（`patches/kernel/*.patch`）、内核配置片段（`patches/kernel/*.fragment`）及编译生成的内核镜像遵循 **GNU General Public License v2.0（GPLv2）**；其余脚本、C++ 桥接源码、Overlay 资源与文档遵循 [MIT License](./LICENSE)（许可范围详情见 [NOTICE](./NOTICE)）。
 
 ### 6.1 内核基线与补丁
 

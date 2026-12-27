@@ -272,6 +272,8 @@ function Get-ForbiddenPartitionSet {
     param([string]$CsvList)
     $set = New-Object 'System.Collections.Generic.HashSet[string]' ([System.StringComparer]::OrdinalIgnoreCase)
     $baseline = @(
+        'vendor', 'vendor_a', 'vendor_b',
+        'dtbo', 'dtbo_a', 'dtbo_b',
         'abl', 'abl_a', 'abl_b',
         'xbl', 'xbl_a', 'xbl_b',
         'xbl_config', 'xbl_config_a', 'xbl_config_b',
@@ -320,7 +322,6 @@ function Assert-SafeWritePartition {
     }
 
     $allowed = @(
-        "vendor_$TargetSlot",
         "vbmeta_$TargetSlot",
         "boot_$TargetSlot",
         "system_$TargetSlot"
@@ -579,7 +580,12 @@ try {
         $SystemImg = Resolve-RepoPath -RepoRoot $repoRoot -RelativeOrAbsPath $SystemImg
     }
     if ([string]::IsNullOrWhiteSpace($BootImg)) {
-        $BootImg = Resolve-RepoPath -RepoRoot $repoRoot -RelativeOrAbsPath $cfg['OUT_BOOT_IMG']
+        $enforcingCandidate = Resolve-RepoPath -RepoRoot $repoRoot -RelativeOrAbsPath 'artifacts/out/boot_port_enforcing.img'
+        if (Test-Path -LiteralPath $enforcingCandidate) {
+            $BootImg = $enforcingCandidate
+        } else {
+            $BootImg = Resolve-RepoPath -RepoRoot $repoRoot -RelativeOrAbsPath $cfg['OUT_BOOT_IMG']
+        }
     } else {
         $BootImg = Resolve-RepoPath -RepoRoot $repoRoot -RelativeOrAbsPath $BootImg
     }
@@ -733,8 +739,8 @@ try {
     Add-ReportLine "- Target Inactive Slot: ``_$targetSlot`` (index ``$targetSlotNum``)"
     Add-ReportLine "- Backup Verified: ``$($backupInfo.Directory)`` ($($backupInfo.EntryCount) entries)"
 
-    # Check partition allowlist explicitly right now
-    $writePlan = @("vendor_$targetSlot", "vbmeta_$targetSlot", "boot_$targetSlot", "system_$targetSlot")
+    # Check partition allowlist explicitly right now (vendor is read-only / never written)
+    $writePlan = @("vbmeta_$targetSlot", "boot_$targetSlot", "system_$targetSlot")
     foreach ($wp in $writePlan) {
         Assert-SafeWritePartition -Partition $wp -ActiveSlot $activeSlot -TargetSlot $targetSlot -ForbiddenSet $forbiddenSet
     }
@@ -827,11 +833,11 @@ try {
 
     $needVendorSync = ($vendorActiveSha -ne $vendorTargetSha)
     if ($needVendorSync) {
-        Write-WarnMsg "vendor_$targetSlot DIFFERS from vendor_$activeSlot -> vendor sync REQUIRED before booting _$targetSlot!"
-        Add-ReportLine "- Vendor sync needed: **YES** (``vendor_$activeSlot`` != ``vendor_$targetSlot``)"
+        Write-WarnMsg "vendor_$targetSlot DIFFERS from vendor_$activeSlot. Per zero-vendor-modification policy this script NEVER writes vendor partitions; ensure target slot _$targetSlot already has stock Android 10 (30d+) /vendor before booting!"
+        Add-ReportLine "- Vendor match check: **DIFF** (``vendor_$activeSlot`` != ``vendor_$targetSlot``; read-only, never modified)"
     } else {
         Write-Ok "vendor_$targetSlot already matches vendor_$activeSlot byte-for-byte."
-        Add-ReportLine "- Vendor sync needed: **NO** (identical SHA256)"
+        Add-ReportLine "- Vendor match check: **OK** (identical SHA256; read-only)"
     }
 
     # 5. Read-only bootctl HIDL probe (runs in BOTH DryRun and Live modes)
@@ -889,12 +895,12 @@ try {
         Write-Banner "DRY-RUN SUMMARY"
         Write-Ok "All preflight checks, image SHA256/size/AVB0 checks, backup gate, and bootctl HIDL probe PASSED."
         Write-Info "Planned live actions (NOT executed):"
-        if ($needVendorSync -and -not $SkipVendorSync) {
-            Write-Info "  1. Sync vendor_$activeSlot -> vendor_$targetSlot (bs=4194304 conv=fsync) + full SHA256 verify"
-        } elseif ($SkipVendorSync) {
-            Write-WarnMsg "  1. Vendor sync SKIPPED by -SkipVendorSync"
+        if ($SkipVendorSync) {
+            Write-WarnMsg "  1. Note: -SkipVendorSync is deprecated (vendor writes are permanently disabled)."
+        } elseif ($needVendorSync) {
+            Write-WarnMsg "  1. Vendor check: vendor_$targetSlot differs from vendor_$activeSlot (read-only; NEVER written). Verify stock A10 30d+ /vendor on _$targetSlot."
         } else {
-            Write-Info "  1. Vendor sync NOT needed (already identical)"
+            Write-Info "  1. Vendor check: identical SHA256 (read-only; NEVER written)"
         }
         Write-Info "  2. Push & dd $(Split-Path -Leaf $VbmetaImg) -> vbmeta_$targetSlot + readback SHA256 verify"
         Write-Info "  3. Push & dd $(Split-Path -Leaf $BootImg) -> boot_$targetSlot + readback SHA256 verify"
@@ -927,7 +933,7 @@ try {
     Write-WarnMsg "Target device: $devCodename ($devModel), serial: $(if ($Serial) { $Serial } else { '<default>' })"
     Write-WarnMsg "PROTECTED active slot: _$activeSlot (index $activeSlotNum, marked successful)"
     Write-WarnMsg "WRITE target slot:     _$targetSlot (index $targetSlotNum)"
-    Write-WarnMsg "Partitions to write:   $(if ($needVendorSync -and -not $SkipVendorSync) { "vendor_$targetSlot, " } else { '' })vbmeta_$targetSlot, boot_$targetSlot$(if (-not $SkipSystem) { ", system_$targetSlot" } else { '' })"
+    Write-WarnMsg "Partitions to write:   vbmeta_$targetSlot, boot_$targetSlot$(if (-not $SkipSystem) { ", system_$targetSlot" } else { '' })"
     Write-WarnMsg "Slot switch via HAL:   $(if ($SkipSlotSwitch) { 'NO (-SkipSlotSwitch)' } else { "YES -> slot $targetSlotNum (_$targetSlot)" })"
     Write-WarnMsg "Auto reboot:           $(if ($SkipReboot) { 'NO (-SkipReboot)' } else { 'YES' })"
 
@@ -940,31 +946,14 @@ try {
     }
     Write-Ok "Confirmation token accepted."
 
-    # 8. Step 1: Vendor sync
-    Write-Banner "Step 1: Vendor Slot Sync"
-    if ($needVendorSync -and -not $SkipVendorSync) {
-        $vDst = "vendor_$targetSlot"
-        Assert-SafeWritePartition -Partition $vDst -ActiveSlot $activeSlot -TargetSlot $targetSlot -ForbiddenSet $forbiddenSet
-        Write-Info "Syncing vendor_$activeSlot -> $vDst (bs=4194304 conv=fsync)..."
-        $vSyncCmd = "dd if=/dev/block/bootdevice/by-name/vendor_$activeSlot of=/dev/block/bootdevice/by-name/$vDst bs=4194304 conv=fsync && sync"
-        $vSyncRes = Invoke-AdbRoot -Exe $adbExe -Command $vSyncCmd -DeviceSerial $Serial
-        if ($vSyncRes.ExitCode -ne 0) {
-            throw "Vendor sync dd failed (exit $($vSyncRes.ExitCode)): $($vSyncRes.Text)"
-        }
-        Write-Info "Verifying $vDst SHA256 readback..."
-        $vCheckRes = Invoke-AdbRoot -Exe $adbExe -Command "sha256sum /dev/block/bootdevice/by-name/$vDst" -DeviceSerial $Serial
-        $vCheckSha = Parse-FirstSha256 $vCheckRes.Text
-        if ($vCheckSha -ne $vendorActiveSha) {
-            throw "Vendor sync SHA256 mismatch! expected=$vendorActiveSha actual=$vCheckSha"
-        }
-        Write-Ok "vendor_$targetSlot synced and verified (sha256=$vCheckSha)"
-        Add-ReportLine "- Vendor sync executed: **PASS** (``$vCheckSha``)"
-    } elseif ($SkipVendorSync) {
-        Write-WarnMsg "Skipped vendor sync (-SkipVendorSync)."
-        Add-ReportLine "- Vendor sync: SKIPPED by flag"
+    # 8. Step 1: Vendor read-only guard check (never modifies vendor partitions)
+    Write-Banner "Step 1: Vendor Slot Check (Read-Only)"
+    if ($needVendorSync) {
+        Write-WarnMsg "vendor_$targetSlot differs from vendor_$activeSlot; refusing to modify vendor per zero-vendor-modification policy."
+        Add-ReportLine "- Vendor write: SKIPPED (forbidden / read-only policy; SHA256 differed)"
     } else {
-        Write-Ok "Vendor sync not required (already matched)."
-        Add-ReportLine "- Vendor sync: NOT NEEDED"
+        Write-Ok "Vendor partitions match byte-for-byte (read-only, untouched)."
+        Add-ReportLine "- Vendor write: SKIPPED (identical SHA256; read-only)"
     }
 
     # 9. Step 2: Push & dd vbmeta, boot, system
