@@ -130,9 +130,9 @@ if [[ -z "$VENDOR_REF_IMG" ]]; then
     if [[ -f "$REPO_ROOT/artifacts/input/vendor_a.img" ]]; then
         VENDOR_REF_IMG="$REPO_ROOT/artifacts/input/vendor_a.img"
     else
-        VENDOR_REF_IMG="$(find "$REPO_ROOT/artifacts/backups" -maxdepth 2 -type f -name 'vendor_a.img' 2>/dev/null | sort -r | head -n 1 || true)"
+        VENDOR_REF_IMG="$(find -L "$REPO_ROOT/artifacts/backups" -maxdepth 2 -type f -name 'vendor_a.img' 2>/dev/null | sort -r | head -n 1 || true)"
         if [[ -z "$VENDOR_REF_IMG" ]]; then
-            VENDOR_REF_IMG="$(find "$REPO_ROOT/artifacts/backups" -maxdepth 2 -type f -name 'vendor_b.img' 2>/dev/null | sort -r | head -n 1 || true)"
+            VENDOR_REF_IMG="$(find -L "$REPO_ROOT/artifacts/backups" -maxdepth 2 -type f -name 'vendor_b.img' 2>/dev/null | sort -r | head -n 1 || true)"
         fi
     fi
 fi
