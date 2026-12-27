@@ -1,0 +1,69 @@
+# Debloat WHITELIST for LG UX 10 (LM-G910EMW -> LM-G710VM judyln)
+# Strict LF line endings. Entries here ALWAYS win over debloat_blacklist.txt.
+# Patterns are relative to the merged sysroot (leading slash optional, case-insensitive fnmatch).
+# Protecting a directory protects everything inside it.
+
+# --- Core Android & LG UX 10 Framework ---
+framework
+framework/lge-res
+system/framework
+system/framework/lge-res
+product/framework
+system/product/framework
+
+# --- Core LG UX 10 SystemUI / Launcher / Settings ---
+priv-app/LGSystemUI
+system/priv-app/LGSystemUI
+product/priv-app/LGSystemUI
+system/product/priv-app/LGSystemUI
+priv-app/SystemUI
+system/priv-app/SystemUI
+product/priv-app/SystemUI
+system/product/priv-app/SystemUI
+priv-app/LGSettings
+system/priv-app/LGSettings
+product/priv-app/LGSettings
+system/product/priv-app/LGSettings
+priv-app/LGEHome
+priv-app/LGHome
+system/priv-app/LGEHome
+system/priv-app/LGHome
+product/priv-app/LGEHome
+product/priv-app/LGHome
+system/product/priv-app/LGEHome
+system/product/priv-app/LGHome
+app/LGHome
+system/app/LGHome
+product/app/LGHome
+system/product/app/LGHome
+
+# --- Setup Wizard (kept protected by default; bypass via adb/prop if it blocks first boot) ---
+priv-app/LGSetupWizard
+system/priv-app/LGSetupWizard
+product/priv-app/LGSetupWizard
+system/product/priv-app/LGSetupWizard
+
+# --- Runtime Libraries, Binaries, APEX, VINTF, Permissions, SELinux ---
+lib
+lib64
+system/lib
+system/lib64
+product/lib
+product/lib64
+system/product/lib
+system/product/lib64
+bin
+system/bin
+apex
+system/apex
+etc/permissions
+system/etc/permissions
+product/etc/permissions
+system/product/etc/permissions
+etc/vintf
+system/etc/vintf
+product/etc/vintf
+system/product/etc/vintf
+system/etc/selinux
+product/etc/selinux
+system/product/etc/selinux

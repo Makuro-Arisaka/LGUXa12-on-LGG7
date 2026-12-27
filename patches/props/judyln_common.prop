@@ -1,0 +1,70 @@
+# LG G7 ThinQ (LM-G710VM / judyln, sdm845) - Common LG UX 10 PoC System Props
+# Applied to merged system build.prop / product build.prop by patches/apply_patches.sh.
+# Strict LF line endings.
+
+# ==============================================================================
+# 1. Display Geometry & LCD Density (G7 6.1" 1440x3120 IPS LCD Wide Notch)
+# ==============================================================================
+# Velvet 4G (caymanslm) ships 1080x2460 OLED; judyln requires 560 DPI for 1440p.
+ro.sf.lcd_density=560
+persist.sys.sf.color_saturation=1.0
+# Disable OLED-specific AoD burn-in / FOD dim-layer assumptions from Velvet 4G
+ro.lge.display.oled=false
+ro.vendor.lge.display.notch=true
+persist.vendor.display.lcd_density=560
+
+# ==============================================================================
+# 2. Release-Safe ADB / USB Defaults (Debug Overrides in judyln_debug.prop)
+# ==============================================================================
+ro.adb.secure=1
+ro.debuggable=0
+ro.secure=1
+persist.sys.usb.config=mtp
+persist.service.adb.enable=0
+persist.service.debuggable=0
+sys.usb.config=mtp
+
+# ==============================================================================
+# 3. LG CUPSS / OP Overlay Root Path
+# ==============================================================================
+# Stock judyln Android 10 mounts OP_a/OP_b at /oem/OP (TARGET_CUPSS_ROOT=/oem/OP).
+# FALLBACK: If Donor LG UX 10 CUPSS resources are staged into /system/product/OP
+# instead of reusing stock /oem/OP, override this to /system/product/OP.
+ro.vendor.lge.capp_cupss.rootdir=/oem/OP
+ro.lge.capp_cupss.rootdir=/oem/OP
+
+# ==============================================================================
+# 4. Biometrics: Rear Capacitive Fingerprint (judyln) vs Optical UDFPS (Velvet)
+# ==============================================================================
+# Override Velvet 4G (caymanslm) Egistec under-display optical fingerprint
+# properties so LGSettings / LGSystemUI expect a rear capacitive sensor.
+persist.vendor.fingerprint.type=rear
+ro.vendor.fingerprint.type=rear
+ro.lge.fingerprint.type=rear
+ro.hardware.fingerprint.udfps=false
+persist.vendor.udfps.enable=0
+persist.sys.udfps.enable=0
+ro.vendor.lge.fod.enable=false
+
+# ==============================================================================
+# 5. SELinux & Boot Diagnostics Reference
+# ==============================================================================
+# Effective enforcing/permissive state is enforced by kernel cmdline.
+# apply_patches.sh overrides ro.boot.selinux when --selinux permissive is used.
+ro.boot.selinux=enforcing
+persist.log.tag=I
+
+# ==============================================================================
+# 6. Navigation Settings Crash Fix (HomeTouchButtonSettingActivity)
+# ==============================================================================
+# Stock G7 /vendor/build.prop sets ro.vendor.lge.feature.platform_version_original=8.0.0.
+# Velvet A12 SystemUISettings calls Integer.parseInt() on it and throws
+# NumberFormatException. Overridden via /product/etc/build.prop (loaded after /vendor/build.prop).
+ro.vendor.lge.feature.platform_version_original=10
+
+# ==============================================================================
+# 7. Silence .lgedataservice (IwlanPolicyController) Crash Loop
+# ==============================================================================
+# Stock G7 /vendor/build.prop enables use_lge_data_iwlan=true; baseband is dead
+# on this unit and net.iwlan_possible hits property_service EACCES in A12.
+ro.vendor.lge.feature.use_lge_data_iwlan=false

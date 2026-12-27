@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  LG G7 ThinQ (LM-G710VM / judyln) Official Factory 1440x3120 IPS LCD Wide Notch RRO Config
+  Values extracted verbatim from stock /vendor/overlay/framework-res__auto_generated_rro_vendor.apk.
+-->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <!-- Curved symmetric Bezier G7 notch SVG path within exact 144x26.86 dp (504x94 px @ 560 dpi) bounds -->
+    <string name="config_mainBuiltInDisplayCutout" translatable="false">M -72,0 C -62,0 -62,26.86 -46,26.86 L 46,26.86 C 62,26.86 62,0 72,0 Z @dp</string>
+
+    <!-- Approximate rectangular cutout fallback matching G7 factory bounds -->
+    <string name="config_mainBuiltInDisplayCutoutRectApproximation" translatable="false">M 0,0 L -72, 0 L -72, 26.86 L 72, 26.86 L 72, 0 Z @dp</string>
+
+    <!-- Match stock G7 vendor RRO & Velvet product RRO: do NOT paint solid black rectangle over physical glass notch -->
+    <bool name="config_fillMainBuiltInDisplayCutout">false</bool>
+
+    <!-- Official G7 factory IPS LCD rounded corner radius (32dp) -->
+    <dimen name="rounded_corner_radius">32dp</dimen>
+    <dimen name="rounded_corner_radius_top">32dp</dimen>
+    <dimen name="rounded_corner_radius_bottom">32dp</dimen>
+</resources>

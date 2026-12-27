@@ -1,0 +1,36 @@
+# LG G7 ThinQ (judyln) -> LG UX 10 Android 11 (API 30, Donor 20x) Mitigations
+# Applied by patches/apply_patches.sh when `--profile a11`.
+# Strict LF line endings.
+
+# ==============================================================================
+# 1. Priv-App Permission Whitelist Enforcement Relaxation
+# ==============================================================================
+# Avoid SystemServer bootloop on mismatched priv-app permissions across
+# Donor Velvet 4G (20x) system and judyln Android 10 vendor.
+ro.control_privapp_permissions=log
+
+# ==============================================================================
+# 2. Keymaster 3.0 / FBE & Trustonic Triage Hints (Android 11)
+# ==============================================================================
+# Android 11 still uses legacy keystore daemon with direct Keymaster 3.0 HIDL
+# support (lower bring-up friction than A12 keystore2), but Trustonic vendor
+# services from Velvet 4G must remain bypassed on judyln QSEE vendor.
+ro.crypto.allow_encrypt_override=true
+ro.crypto.uses_fs_ioc_add_encryption_key=false
+ro.hardware.trustonic.disabled=1
+persist.vendor.trustonic.disabled=1
+ro.vendor.lge.tee.provider=qsee
+
+# ==============================================================================
+# 3. APEX, Scoped Storage & Legacy A10 Vendor Compatibility
+# ==============================================================================
+# Donor Velvet 4G ships unflattened .apex packages under /system/apex/ requiring
+# updatable/loop-mounted APEX activation by apexd --bootstrap.
+ro.apex.updatable=true
+persist.sys.fuse=false
+sys.isolated_storage_snapshot=false
+debug.stagefright.omx_default_rank=0
+debug.sf.latch_unsignaled=1
+ro.surface_flinger.use_color_management=false
+ro.surface_flinger.has_wide_color_display=false
+persist.logd.logpersistd.enable=true

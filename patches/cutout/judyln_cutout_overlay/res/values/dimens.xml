@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  LG G7 ThinQ (judyln) Status Bar + Android 12 Notification Dimens Overlay
+  1. Restores official G7 factory status bar height (26.86dp = 94px @ 560dpi).
+  2. Restores all 14 true Android 12 framework-res notification dimens overridden
+     by stock G7 Android 10 /vendor/overlay/framework-res__auto_generated_rro_vendor.apk
+     (notably notification_content_margin_start: 17dp -> 52dp).
+-->
+<resources>
+    <dimen name="status_bar_height_portrait">26.86dp</dimen>
+    <dimen name="status_bar_height_landscape">24dp</dimen>
+    <dimen name="quick_qs_offset_height">48dp</dimen>
+
+    <!-- Android 12 notification layout dimens (counter A10 vendor RRO leak) -->
+    <dimen name="notification_content_margin_start">52dp</dimen>
+    <dimen name="notification_content_margin_end">16dp</dimen>
+    <dimen name="notification_content_margin">20dp</dimen>
+    <dimen name="notification_content_margin_top">50dp</dimen>
+    <dimen name="notification_header_height">56dp</dimen>
+    <dimen name="notification_header_icon_size">18dp</dimen>
+    <dimen name="notification_header_background_height">49.5dp</dimen>
+    <dimen name="notification_header_margin_bottom">0dp</dimen>
+    <dimen name="notification_header_padding_top">16dp</dimen>
+    <dimen name="notification_header_padding_bottom">16dp</dimen>
+    <dimen name="notification_action_emphasized_height">36dp</dimen>
+    <dimen name="notification_action_list_height">60dp</dimen>
+    <dimen name="notification_min_height">88dp</dimen>
+    <dimen name="notification_right_icon_size">48dp</dimen>
+</resources>

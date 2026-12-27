@@ -1,0 +1,76 @@
+# LG G7 ThinQ (LM-G710VM / judyln) - LG UX 10 Hardware Init Script (Release-Safe)
+# Installed to: /system/etc/init/init.judyln_ux10_poc.rc
+# Strict LF line endings.
+
+on early-init
+    write /dev/kmsg "[UX10] early-init: judyln LG UX 10 hardware init loaded"
+
+on init
+    write /dev/kmsg "[UX10] init: configuring USB configfs and rear-FP overrides"
+    setprop sys.usb.configfs 1
+    setprop sys.usb.controller a600000.dwc3
+    setprop persist.vendor.fingerprint.type rear
+    setprop ro.vendor.fingerprint.type rear
+
+on early-fs
+    write /dev/kmsg "[UX10] early-fs: setting up persistent userdata & fstab/audio/vibrator bind-mounts"
+    exec u:r:init:s0 root root -- /system/bin/busybox sh /system/bin/ux10_ramdata_setup.sh
+
+on post-fs-data
+    write /dev/kmsg "[UX10] post-fs-data: disabling incompatible/flooding Velvet services"
+    # Stop incompatible Velvet 4G (caymanslm) optical UDFPS / Trustonic daemons if present
+    stop egis_hal
+    stop vendor.egis.fingerprint
+    stop vendor.lge.biometrics.fingerprint.inscreen
+    stop mobicore
+    stop vendor.trustonic.tee-1-0
+    stop vendor.trustonic.tee-1-1
+    stop mcDriverDaemon
+
+    # Silence 100ms cdsprpcd log flood, prevent premature slot _b mark-successful,
+    # and unblock PackageManagerService.requestCopyPreoptedFiles() deadlock
+    stop vendor.cdsprpcd
+    stop update_verifier
+    stop update_verifier_nonencrypted
+    stop lgupdate_verifier
+    setprop sys.cppreopt finished
+
+on property:init.svc.vendor.cdsprpcd=running
+    stop vendor.cdsprpcd
+
+on property:sys.cppreopt=requested
+    write /dev/kmsg "[UX10] sys.cppreopt=requested -> forcing finished (bypass vendor ro.cp_system_other_odex=1 deadlock)"
+    setprop sys.cppreopt finished
+
+on property:vendor.lge.wifi.driver.status=2
+    write /dev/kmsg "[UX10] wifi: triggering /dev/wlan ON for qca_cld3"
+    write /dev/wlan ON
+
+on lapex-mount
+    write /dev/kmsg "[UX10] lapex-mount: bind-mounting SoftAP patched service-wifi.jar"
+    exec u:r:init:s0 root root -- /system/bin/busybox sh /system/bin/ux10_wifi_ap_patch.sh
+
+on property:apexd.status=ready
+    write /dev/kmsg "[UX10] apexd.status=ready: silencing cdsprpcd/verifiers and ensuring USB configfs"
+    stop vendor.cdsprpcd
+    stop update_verifier
+    stop update_verifier_nonencrypted
+    stop lgupdate_verifier
+    setprop sys.usb.configfs 1
+    setprop sys.usb.controller a600000.dwc3
+
+on boot
+    write /dev/kmsg "[UX10] boot: milestone reached, ensuring USB configfs and wlan0 powered"
+    stop vendor.cdsprpcd
+    write /dev/wlan ON
+    setprop sys.usb.configfs 1
+    setprop sys.usb.controller a600000.dwc3
+
+on property:sys.boot_completed=1
+    write /dev/kmsg "[UX10] boot_completed=1: LG UX 10 userspace reached launcher/home"
+
+service ux10_vibrator_bridge /system/system_ext/bin/ux10_vibrator_bridge
+    class hal
+    user system
+    group system
+    seclabel u:r:hal_vibrator_default:s0

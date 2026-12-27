@@ -1,0 +1,436 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Preference>
+    <default>
+        <!-- Mode ************************************************* -->
+        <!-- After 9.20, you need to add front mode -->
+         <item name="mode_usp_supported_model">
+            mode_night,
+            mode_panorama_lg_raw,
+            mode_manual_camera,
+            mode_slow_motion,
+            mode_youtube_live,
+            mode_cineshot,
+            mode_panorama_lg_360_proj,
+            mode_ar_stickers,
+            mode_outfocus,
+            mode_normal,
+            mode_normal_video,
+            mode_timelapse_video,
+        </item>
+        <item name="mode_show_usp_supported_model">
+            mode_timelapse_video,
+            mode_normal_video,
+            mode_normal,
+            mode_outfocus,
+            mode_manual_camera,
+            usp_more,
+        </item>
+        <item name="mode_rear_supported">
+            mode_outfocus,
+            mode_night,
+            mode_panorama_lg_raw,
+            mode_cineshot,
+            mode_slow_motion,
+            mode_timelapse_video,
+            mode_youtube_live,
+            mode_panorama_lg_360_proj,
+            mode_normal,
+            mode_normal_video,
+            mode_manual_camera,
+        </item>
+        <item name="mode_front_supported">
+            mode_outfocus,
+            mode_normal,
+            mode_normal_video,
+            mode_ar_stickers,
+            mode_cineshot,
+            mode_youtube_live,
+        </item>
+        <item name="mode_download_supported">
+            mode_panorama_lg_360_proj,
+            mode_cineshot,
+        </item>
+        <!-- camera rear size ************************************************* -->
+        <item name="camera_pictureSize_rear_supported">
+            4656x3492,
+            3264x2448,
+            4656x2620,
+            3264x1836,
+            3492x3492,
+            4656x2218,
+            3264x1554
+        </item>
+        <item name="camera_previewSize_rear_supported">
+            480x360dp,
+            480x360dp,
+            640x360dp,
+            640x360dp,
+            360x360dp,
+            820x360dp,
+            820x360dp
+        </item>
+        <item name="camera_previewSizeOnScreen_rear_supported">
+            480x360dp,
+            480x360dp,
+            640x360dp,
+            640x360dp,
+            360x360dp,
+            820x360dp,
+            820x360dp
+        </item>
+        <item name="camera_pictureSize_rear_default">
+            4656x3492
+        </item>
+        <!-- camera sub rear size ************************************************* -->
+        <item name="camera_pictureSize_sub_rear_supported">
+            4656x3492,
+            3264x2448,
+            4656x2620,
+            3264x1836,
+            3492x3492,
+            4656x2218,
+            3264x1554
+        </item>
+        <item name="camera_previewSize_sub_rear_supported">
+            480x360dp,
+            480x360dp,
+            640x360dp,
+            640x360dp,
+            360x360dp,
+            820x360dp,
+            820x360dp
+        </item>
+        <item name="camera_previewSizeOnScreen_sub_rear_supported">
+            480x360dp,
+            480x360dp,
+            640x360dp,
+            640x360dp,
+            360x360dp,
+            820x360dp,
+            820x360dp
+        </item>
+        <item name="camera_pictureSize_sub_rear_default">
+            4656x3492
+        </item>
+        <!-- camera front size ************************************************* -->
+        <item name="camera_pictureSize_front_supported">
+            3264x2448,
+            2560x1920,
+            3264x1836,
+            2560x1440,
+            720x720,
+            3264x1554,
+            3264x1632
+        </item>
+        <item name="camera_previewSize_front_supported">
+            480x360dp,
+            480x360dp,
+            640x360dp,
+            640x360dp,
+            360x360dp,
+            820x360dp,
+            820x360dp
+        </item>
+        <item name="camera_previewSizeOnScreen_front_supported">
+            480x360dp,
+            480x360dp,
+            640x360dp,
+            640x360dp,
+            360x360dp,
+            820x360dp,
+            820x360dp
+        </item>
+        <item name="camera_pictureSize_front_default">
+            3264x2448
+        </item>
+        <!-- video rear size *************************************************** -->
+        <item name="video_size_rear_supported">
+            3840x2160,
+            2460x1080,
+            1920x1080@60,
+            1920x1080,
+            1640x720,
+            1280x720,
+            640x480,
+            320x240,
+            176x144
+        </item>
+        <item name="video_previewSizeOnScreen_rear_supported">
+            640x360dp,
+            820x360dp,
+            640x360dp,
+            640x360dp,
+            820x360dp,
+            640x360dp,
+            480x360dp,
+            480x360dp,
+            440x360dp
+        </item>
+        <item name="video_size_rear_default">
+            1920x1080
+        </item>
+        <!-- video sub rear size *************************************************** -->
+        <item name="video_size_sub_rear_supported">
+            3840x2160,
+            2460x1080,
+            1920x1080@60,
+            1920x1080,
+            1640x720,
+            1280x720,
+            640x480,
+            320x240,
+            176x144
+        </item>
+        <item name="video_previewSizeOnScreen_sub_rear_supported">
+            640x360dp,
+            820x360dp,
+            640x360dp,
+            640x360dp,
+            820x360dp,
+            640x360dp,
+            480x360dp,
+            480x360dp,
+            440x360dp
+        </item>
+        <item name="video_size_sub_rear_default">
+            1920x1080
+        </item>
+        <!-- video front size *************************************************** -->
+        <item name="video_size_front_supported">
+            1920x1080,
+            1280x720,
+            640x480,
+            320x240,
+            176x144
+        </item>
+        <item name="video_previewSizeOnScreen_front_supported">
+            640x360dp,
+            640x360dp,
+            480x360dp,
+            480x360dp,
+            440x360dp
+        </item>
+        <item name="video_size_front_default">
+            1920x1080
+        </item>
+        <!-- AR Camera 0:not supported / 1:tof Sticker  *************************** -->
+         <item name="arcamera_supported">
+             1
+         </item>
+        <!-- ARM EABI 64bit, 1 : 64bit, otherwise : 32bit *************** -->
+        <item name="arm_arch_supported">
+            1
+        </item>
+        <!-- AI Composition *************************************************** -->
+        <item name="auto_framing_supported">
+            1
+        </item>
+        <!-- Smart Cam as a default mode *************************************************** -->
+        <item name="auto_mode_smart_cam_supported">
+            true
+        </item>
+        <!-- beautyshot *************************************************** -->
+        <item name="beautyshot_supported">
+            2
+        </item>
+        <!-- beauty Plus*************************************************** -->
+        <item name="beautyplus_supported">
+            false
+        </item>
+        <item name="beautyplus_show_makeup_product_supported">
+            true
+        </item>
+        <!-- Burst shot max count *************************************************** -->
+        <item name="burst_shot_max_count">
+            101000030
+        </item>
+        <!-- Burst shot max count For FRONT  ********************************** -->
+        <item name="burst_shot_max_count_front">
+            101000030
+        </item>
+        <!-- Burst shot per sencond for front camera************************************** -->
+        <item name="burst_shot_per_second_front">
+            100670067
+        </item>
+        <!-- Burst shot per sencond *************************************************** -->
+        <item name="burst_shot_per_second">
+            100670067
+        </item>
+        <!-- Camera Type Front *************************************************** -->
+        <item name="camera_type_front">
+            0
+        </item>
+        <!-- Camera Type Rear *************************************************** -->
+        <item name="camera_type_rear">
+            1
+        </item>
+        <!-- Wide Camera Crop Zoom level *************************************************** -->
+        <item name="crop_zoom_level">
+            35
+        </item>
+         <item name="dual_display_supported">
+            true
+        </item>
+        <!-- Shot to shot improvement *************************************************** -->
+        <item name="fast_shot_supported">
+            1
+        </item>
+        <!-- Film emulator  supported *************************************************** -->
+        <item name="film_emulator_supported">
+            true
+        </item>
+        <!-- frotn outfocus  *************************************************** -->
+        <item name="front_outfocus_supported">
+            1
+        </item>
+        <!-- gapless loop recording *************************************************** -->
+        <item name="gapless_loop_recording_supported">
+            false
+        </item>
+        <!-- google Lens ************************************************ -->
+        <item name="google_lens_supported">
+            true
+        </item>
+        <!-- HAL 3.0 *************************************************** -->
+        <item name="hal_supported">
+            2
+        </item>
+        <!-- HDR *************************************************** -->
+        <item name="hdr_supported">
+            3
+        </item>
+        <!-- HDR10 ************************************************ -->
+        <item name="hdr10_supported">
+            0
+        </item>
+        <!-- InAndOut zoom maxValue From release_7.10******************* -->
+        <item name="inandout_max_zoom_value">
+             x160,x1285
+        </item>
+        <!--  vfinder ******************* -->
+        <item name="lens_vfinder_supported">
+            0
+        </item>
+         <item name="lg_lens_supported">
+            false
+        </item>
+        <!-- Long shot *************************************************** -->
+        <item name="long_shot_supported">
+            1
+        </item>
+        <!-- Morpho night shot *************************************************** -->
+        <item name="morpho_night_shot_supported">
+            false
+        </item>
+        <!-- Motion Quickview *************************************************** -->
+        <item name="motionquickviewer_supported">
+            false
+        </item>
+        <!-- MTK *************************************************** -->
+        <item name="MTK_chipset">
+            false
+        </item>
+        <!-- Optic Zoom ************************************************ -->
+        <item name="optic_zoom_supported">
+            0
+        </item>
+        <!-- Optic Zoom cutover value ********************************** -->
+        <item name="optic_zoom_cutover_value">
+            x160
+        </item>
+        <!-- Optic Zoom physical camera ID ***************************** -->
+        <item name="optic_zoom_physical_cameraIds">
+            2, 0
+        </item>
+        <item name="optic_zoom_2_physical_cameraIds">
+            2, 0
+        </item>
+        <item name="outfocus_effects_supported">
+            2
+        </item>
+        <!-- panorama preview size *************************************************** -->
+        <item name="panorama_preview_size">
+            720x360dp, 2560x1280
+        </item>
+        <!-- 360 Panorama -->
+        <item name="panorama_360_dist_cor_value">
+            0,
+            0,
+            0,
+            0,
+            0, 0, 0
+        </item>
+        <!-- Raw format *************************************************** -->
+        <item name="raw_picture_saving_supported">
+            true
+        </item>
+        <!-- rear outfocus ********************************************* -->
+        <item name="rear_outfocus_supported">
+            2
+        </item>
+        <!-- Sub camera zoom level *************************************************** -->
+        <item name="second_camera_max_zoom_level">
+            280
+        </item>
+        <!-- shot solution supported ************************************ -->
+        <item name="shot_solution_supported">
+            0
+        </item>
+        <!-- Smart Cam ************************************************ -->
+        <item name="smart_cam_supported">
+            1
+        </item>
+        <!-- Steady camera  supported *************************************************** -->
+        <item name="steady_camera_supported">
+            2
+        </item>
+        <!-- Steady cam supported *************************************************** -->
+        <item name="super_steady_cam_supported">
+            true
+        </item>
+        <!-- Sticker supported *************************************************** -->
+        <item name="sticker_supported">
+            true
+        </item>
+        <!-- Google AR Sticker ************************************************ -->
+        <item name="google_ar_stickers_supported">
+            true
+        </item>
+        <!-- Sticker solution type 0 : arc / 1 : sees *************************** -->
+         <item name="sticker_solution_type">
+             1
+         </item>
+        <!-- super zoom *************************************************** -->
+        <item name="super_zoom_supported">
+            false
+        </item>
+        <item name="triple_optic_zoom_cutover_value">
+            x160,x1285
+        </item>
+        <item name="triple_optic_zoom_physical_cameraIds">
+            2, 0, 1
+        </item>
+        <item name="qfl_magnet">
+            false
+        </item>
+        <!-- zsl supported *************************************************** -->
+        <item name="zsl_supported">
+            1
+        </item>
+        <!-- video outfocus supported 0 : not support / 1 : rear only / 2 : front only / 3 : rear/front ******************************** -->
+        <item name="video_outfocus_supported">
+            2
+        </item>
+        <!-- Voice shutter *************************************************** -->
+        <item name="voice_shutter_supported">
+            true
+        </item>
+        <item name="360_surround_supported">
+            false
+         </item>
+		<!-- QRcode default setting value ********** -->
+        <item name="qrcode_default_on">
+            true
+        </item>
+    </default>
+</Preference>

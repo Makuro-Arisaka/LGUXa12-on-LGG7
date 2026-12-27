@@ -1,0 +1,218 @@
+# Debloat BLACKLIST for LG UX 10 (LM-G910EMW -> LM-G710VM judyln)
+# Strict LF line endings. One relative path or glob pattern per line (case-insensitive).
+# Entries in debloat_whitelist.txt ALWAYS override anything listed here.
+# Prefix lines with '#' to keep optional apps.
+
+# --- Carrier, Retail, Demo & Third-Party Preloads ---
+app/*RetailMode*
+priv-app/*RetailMode*
+system/app/*RetailMode*
+system/priv-app/*RetailMode*
+system/product/app/*RetailMode*
+system/product/priv-app/*RetailMode*
+product/app/*RetailMode*
+product/priv-app/*RetailMode*
+
+system/app/*Demo*
+system/priv-app/*Demo*
+system/product/app/*Demo*
+system/product/priv-app/*Demo*
+system/product/app/*Carrier*
+system/product/priv-app/*Carrier*
+system/product/app/*Verizon*
+system/product/priv-app/*Verizon*
+system/product/app/*VZW*
+system/product/priv-app/*VZW*
+system/product/app/*TMobile*
+system/product/priv-app/*TMobile*
+system/product/app/*Vodafone*
+system/product/priv-app/*Vodafone*
+system/product/app/*Orange*
+system/product/priv-app/*Orange*
+system/product/app/*Telekom*
+system/product/priv-app/*Telekom*
+system/product/app/*Booking*
+system/product/app/*Facebook*
+system/product/priv-app/*Facebook*
+system/product/app/*Instagram*
+system/product/app/*TikTok*
+system/product/app/*Netflix*
+system/product/app/*Spotify*
+
+# --- LG Redundant Preinstalled Apps (Non-Core) ---
+system/app/LGSmartWorld
+system/priv-app/LGSmartWorld
+system/product/app/LGSmartWorld
+system/product/priv-app/LGSmartWorld
+system/app/LGWorld
+system/priv-app/LGWorld
+system/app/LGUpdateCenter
+system/priv-app/LGUpdateCenter
+system/product/app/LGUpdateCenter
+system/product/priv-app/LGUpdateCenter
+system/app/LGThinQ
+system/priv-app/LGThinQ
+system/product/app/LGThinQ
+system/app/LGHelp
+system/priv-app/LGHelp
+system/product/app/LGHelp
+system/app/LGSmartDoctor
+system/priv-app/LGSmartDoctor
+system/product/app/LGSmartDoctor
+system/app/LGBrowser
+system/product/app/LGBrowser
+system/app/LGEmail
+system/product/app/LGEmail
+system/app/LGExchange
+system/product/app/LGExchange
+system/app/LGMemo
+system/app/LGQuickMemoPlus
+system/product/app/LGQuickMemoPlus
+system/app/LGMusic
+system/product/app/LGMusic
+
+# --- Heavy Replaceable Google Apps (User Can Reinstall via Play Store) ---
+system/product/app/Videos
+system/product/app/Music2
+system/product/app/Duo
+system/product/app/Meet
+system/product/app/YouTube
+system/product/app/YouTubeMusic
+system/product/app/YouTubeMusicPrebuilt
+system/product/app/Maps
+system/product/app/Photos
+system/product/app/Gmail2
+system/product/app/Drive
+system/product/app/Docs
+system/product/app/Sheets
+system/product/app/Slides
+system/product/app/Keep
+system/product/app/Books
+system/product/app/News
+system/product/app/Podcasts
+system/product/app/GooglePay
+system/product/priv-app/Wellbeing
+system/product/priv-app/AndroidAutoStub
+system/product/priv-app/Velvet
+system/app/Videos
+system/app/Music2
+system/app/Duo
+system/app/YouTube
+system/app/Maps
+system/app/Photos
+system/app/Gmail2
+system/app/Drive
+
+# Optional Google bloat (uncomment for extra headroom if > TARGET_SYSTEM_BUDGET_BYTES)
+# system/product/app/Chrome
+# system/product/app/CalendarGoogle
+# system/product/app/GoogleTTS
+# system/product/app/LatinImeGoogle
+# system/product/priv-app/Turbo
+# system/product/priv-app/Messages
+
+# --- Conflicting LG Velvet 4G Egistec UDFPS / Optical Fingerprint Assets ---
+# Scoped to app/priv-app/overlay to avoid harming core framework or lib dirs
+system/app/*egistec*
+system/priv-app/*egistec*
+system/product/app/*egistec*
+system/product/priv-app/*egistec*
+system/product/overlay/*egistec*
+system/product/overlay/*udfps*
+system/product/overlay/*fod*
+system/app/*udfps*
+system/priv-app/*udfps*
+system/product/app/*udfps*
+system/product/priv-app/*udfps*
+system/app/*OpticalFP*
+system/priv-app/*OpticalFP*
+system/product/app/*OpticalFP*
+system/product/priv-app/*OpticalFP*
+system/overlay/*udfps*
+system/overlay/*fod*
+system/overlay/*egistec*
+
+# --- Trustonic Blocking Hooks / Services (Unsafe/Absent on G710VM QSEE) ---
+system/app/*Trustonic*
+system/priv-app/*Trustonic*
+system/product/app/*Trustonic*
+system/product/priv-app/*Trustonic*
+system/app/*McRegistry*
+system/priv-app/*McRegistry*
+system/product/app/*McRegistry*
+system/product/priv-app/*McRegistry*
+system/app/*TuiService*
+system/priv-app/*TuiService*
+system/product/app/*TuiService*
+system/product/priv-app/*TuiService*
+system/app/*kinibi*
+system/priv-app/*kinibi*
+system/app/*tbase*
+system/priv-app/*tbase*
+
+# --- Real G910EMW30l (A12) Verified Bloat & Velvet-Only Assets ---
+# Conflicting Velvet 4G UDFPS priv-app inside system_ext
+system/system_ext/priv-app/LGDisplayFingerprint
+system_ext/priv-app/LGDisplayFingerprint
+
+# Velvet-only live wallpapers, AR, avatars, themes, media editors (~2.0+ GiB)
+system/product/priv-app/SeamlessWallpaper_Circular_Reactive_Space
+system/product/priv-app/SeamlessWallpaper_Circular_Reactive_Space_Cayman
+system/product/priv-app/AvatarResource
+system/product/priv-app/MyAvatar
+system/system_ext/priv-app/LGEIME_CONTENTS_MYAVATAR01
+system/product/priv-app/StickerRes
+system/product/priv-app/LGVideoStudio
+system/product/priv-app/ContentService
+system/product/priv-app/EllieVision
+system/product/priv-app/GalleryStudio
+system/product/priv-app/LGCalligraphyDictionary
+# system/product/priv-app/LGCameraApp
+system/product/priv-app/ARCamera
+system/product/priv-app/Cineshot
+system/product/priv-app/GamePad
+system/product/priv-app/LGBackup
+system/product/priv-app/LGLiveMessageMobile
+system/product/priv-app/LGHome_Theme_Optimus
+system/product/priv-app/ThemePackage_White
+system/product/priv-app/ThemePackage_AccentColor*
+system/product/priv-app/LGVRPlayer
+system/product/priv-app/LGGameRecorder
+system/product/priv-app/LGNextCapture
+system/product/priv-app/LGMapUI
+system/product/priv-app/LGPCSuiteService
+system/product/priv-app/LGQHelpService
+system/product/priv-app/LGSmartSharePush
+system/product/priv-app/LGSnapPage
+system/product/priv-app/LGIFTTT
+system/product/priv-app/LGPenPrime
+system/product/priv-app/CoverDisplayHome
+system/product/app/IllusionSunset_*
+system/product/app/Aurora*
+system/system_ext/priv-app/LGEIME_TEXT_SOLUTION_ATX
+system/system_ext/priv-app/PickMe
+system/system_ext/priv-app/LGEIME_HWR_SOLUTION_MYSCRIPT
+
+# Real G910EMW30l replaceable Google apps (~1.1+ GiB)
+system/product/app/YTMusic
+system/product/app/Messages
+system/product/app/SpeechServicesByGoogle
+system/product/app/CalendarGoogle
+system/product/app/talkback
+system/product/priv-app/FilesGoogle
+system/product/app/Chrome
+system/product/priv-app/device_personalization_services
+system/app/EditorsSlides
+system/app/EditorsDocs
+system/app/EditorsSheets
+system/app/GooglePay
+system/app/GoogleNews
+system/priv-app/GoogleHome
+system/priv-app/GoogleOne
+system/system_ext/priv-app/LGThings
+system/product/media/music
+
+# Round 26: Remove incompatible persistent LGSignBoard (150ms crash loop + 78MB stub)
+# and com.qualcomm.atfwd (process com.qualcomm.telephony SIGABRT boot tombstone; baseband dead)
+system/system_ext/priv-app/LGSignBoard
+system/system_ext/app/atfwd

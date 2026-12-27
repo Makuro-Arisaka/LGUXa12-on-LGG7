@@ -1,0 +1,15 @@
+artifacts/
+port_trace.txt
+**/__pycache__/
+*.pyc
+*.pyo
+*.img
+*.kdz
+*.dz
+*.elf
+*.mbn
+*.keystore
+*.jks
+patches/wifi/ux10_service-wifi.jar
+patches/vibrator/ux10_immvibed
+*.idsig

@@ -1,0 +1,75 @@
+# LG G7 ThinQ (LM-G710VM / judyln) - Debug-Only PoC Triage Init Script
+# Installed to: /system/etc/init/init.judyln_ux10_debug.rc (ONLY with --build-type debug)
+# Strict LF line endings.
+
+on init
+    write /dev/kmsg "[UX10-DBG] init: configuring early ADB debug props"
+    setprop ro.adb.secure 0
+    setprop ro.debuggable 1
+    setprop persist.sys.usb.config mtp,adb
+    setprop persist.service.adb.enable 1
+
+on post-fs-data
+    write /dev/kmsg "[UX10-DBG] post-fs-data: exporting pstore crash dumps and pre-authorizing debug ADB key"
+    mkdir /data/local/tmp/pstore_last 0755 root shell
+    copy /sys/fs/pstore/console-ramoops-0 /data/local/tmp/pstore_last/console-ramoops-0
+    copy /sys/fs/pstore/dmesg-ramoops-0 /data/local/tmp/pstore_last/dmesg-ramoops-0
+    copy /sys/fs/pstore/pmsg-ramoops-0 /data/local/tmp/pstore_last/pmsg-ramoops-0
+    mkdir /cache/pstore_last 0755 root shell
+    copy /sys/fs/pstore/console-ramoops-0 /cache/pstore_last/console-ramoops-0
+    copy /sys/fs/pstore/dmesg-ramoops-0 /cache/pstore_last/dmesg-ramoops-0
+    copy /sys/fs/pstore/pmsg-ramoops-0 /cache/pstore_last/pmsg-ramoops-0
+
+    mkdir /data/misc 01771 system misc
+    mkdir /data/misc/adb 02750 system shell
+    copy /system/etc/ux10_adb_keys /data/misc/adb/adb_keys
+    chown system shell /data/misc/adb/adb_keys
+    chmod 0640 /data/misc/adb/adb_keys
+
+on property:apexd.status=ready
+    write /dev/kmsg "[UX10-DBG] apexd.status=ready: starting adbd in default ns"
+    mkdir /data/misc 01771 system misc
+    mkdir /data/misc/adb 02750 system shell
+    copy /system/etc/ux10_adb_keys /data/misc/adb/adb_keys
+    chown system shell /data/misc/adb/adb_keys
+    chmod 0640 /data/misc/adb/adb_keys
+    setprop sys.usb.config adb
+    start adbd
+
+on property:persist.ux10.diag=1
+    write /dev/kmsg "[UX10-DBG] persist.ux10.diag=1: starting opt-in diagnostics"
+    start ux10_flight_recorder
+    start ux10_post_apex_diag
+
+on boot
+    write /dev/kmsg "[UX10-DBG] boot: ensuring adbd alive"
+    setprop sys.usb.config mtp,adb
+    start adbd
+
+on property:sys.boot_completed=1
+    write /dev/kmsg "[UX10-DBG] boot_completed=1: starting OOBE auto-skip"
+    start ux10_oobe_autoskip
+
+service ux10_flight_recorder /system/bin/busybox sh /system/bin/ux10_flight_recorder.sh
+    class core
+    user root
+    group root
+    seclabel u:r:init:s0
+    oneshot
+    disabled
+
+service ux10_post_apex_diag /system/bin/busybox sh /system/bin/ux10_post_apex_diag.sh
+    class late_start
+    user root
+    group root
+    seclabel u:r:init:s0
+    oneshot
+    disabled
+
+service ux10_oobe_autoskip /system/bin/busybox sh /system/bin/ux10_oobe_autoskip.sh
+    class late_start
+    user root
+    group root
+    seclabel u:r:init:s0
+    oneshot
+    disabled

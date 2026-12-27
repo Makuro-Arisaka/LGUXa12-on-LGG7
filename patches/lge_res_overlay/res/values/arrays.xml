@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <integer-array name="config_aod_alc_backlight">
+        <item>9</item>
+        <item>36</item>
+        <item>75</item>
+        <item>115</item>
+        <item>140</item>
+        <item>140</item>
+    </integer-array>
+    <integer-array name="config_aod_alc_backlight_when_pick_up">
+        <item>9</item>
+        <item>36</item>
+        <item>97</item>
+        <item>134</item>
+        <item>159</item>
+        <item>159</item>
+    </integer-array>
+    <string-array name="signboard_aod_clock_color_picker">
+        <item>#FFFAFAFA</item>
+        <item>#FFFEEA89</item>
+        <item>#FFFFA145</item>
+        <item>#FFFF5C1D</item>
+        <item>#FFFF537C</item>
+        <item>#FFFF8DC6</item>
+        <item>#FFC57CFF</item>
+        <item>#FFEF9688</item>
+        <item>#FFC5FF77</item>
+        <item>#FF60FFC9</item>
+        <item>#FF88D5FF</item>
+        <item>#FFA6B8FF</item>
+        <item>#FFBCA8FD</item>
+        <item>#FFA9D4E4</item>
+        <item>GradationDirection.TOP_TO_BOTTOM, #A8FFB0|#FFBA7C</item>
+        <item>GradationDirection.TOP_TO_BOTTOM, #FDEB9F|#FF7D67</item>
+        <item>GradationDirection.TOP_TO_BOTTOM, #4EDAAF|#2BA0DA</item>
+        <item>GradationDirection.TOP_TO_BOTTOM, #FEA0D5|#9D85F8</item>
+        <item>GradationDirection.TOP_TO_BOTTOM, #7BF4CB|#FEA0D5</item>
+        <item>GradationDirection.TOP_TO_BOTTOM, #8BD5FF|#6F8CFA</item>
+        <item>GradationDirection.TOP_TO_BOTTOM, #8BD5FF|#C493FA</item>
+    </string-array>
+</resources>

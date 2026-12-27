@@ -1,0 +1,84 @@
+# LG G7 ThinQ (LM-G710VM / judyln, sdm845) - LG UX 10 PoC Kernel Config Fragment
+# Base defconfig: arch/arm64/configs/lineageos_judyln_defconfig
+# Upstream baseline: LineageOS/android_kernel_lge_sdm845 (branch lineage-22.2, Linux 4.9.337)
+# Apply via:
+#   ARCH=arm64 scripts/kconfig/merge_config.sh -m -O out \
+#       arch/arm64/configs/lineageos_judyln_defconfig \
+#       patches/kernel/judyln_ux10_debug.fragment
+
+# ==============================================================================
+# 1. SELinux Permissive Boot & Runtime Triage Support (MANDATORY)
+# ==============================================================================
+# Already enabled in lineageos_judyln_defconfig: CONFIG_SECURITY_SELINUX=y
+# CRITICAL: Without CONFIG_SECURITY_SELINUX_DEVELOP=y, the kernel ignores
+# `androidboot.selinux=permissive` and `setenforce 0` in userdebug/PoC builds.
+CONFIG_SECURITY_SELINUX=y
+CONFIG_SECURITY_SELINUX_DEVELOP=y
+CONFIG_SECURITY_SELINUX_BOOTPARAM=y
+# Optional nuclear debug fallback: keep 1 for normal enforcing default so
+# cmdline `androidboot.selinux=permissive` controls permissive mode cleanly.
+# Set to 0 ONLY if bootloader strips or ignores selinux cmdline arguments.
+CONFIG_SECURITY_SELINUX_BOOTPARAM_VALUE=1
+
+# ==============================================================================
+# 2. Persistent Crash & Panic Telemetry (pstore / ramoops)
+# ==============================================================================
+# Already enabled: CONFIG_PSTORE=y, CONFIG_PSTORE_CONSOLE=y, CONFIG_PSTORE_RAM=y
+# Ensure userspace logger (pmsg) is captured across early-boot kernel panics.
+CONFIG_PSTORE=y
+CONFIG_PSTORE_CONSOLE=y
+CONFIG_PSTORE_RAM=y
+CONFIG_PSTORE_PMSG=y
+
+# ==============================================================================
+# 3. Cgroup, PSI, and eBPF Compatibility for Android 11 (API 30) / 12 (API 31)
+# ==============================================================================
+# Already enabled in lineageos_judyln_defconfig:
+#   CONFIG_PSI=y, CONFIG_CGROUP_FREEZER=y, CONFIG_CGROUP_CPUACCT=y,
+#   CONFIG_CGROUP_SCHEDTUNE=y, CONFIG_BLK_CGROUP=y, CONFIG_CGROUP_BPF=y,
+#   CONFIG_BPF_SYSCALL=y, CONFIG_NETFILTER_XT_MATCH_BPF=y, CONFIG_NET_CLS_BPF=y
+CONFIG_PSI=y
+CONFIG_CGROUP_FREEZER=y
+CONFIG_CGROUP_CPUACCT=y
+CONFIG_CGROUP_SCHEDTUNE=y
+CONFIG_BLK_CGROUP=y
+CONFIG_CGROUP_PIDS=y
+CONFIG_CGROUP_BPF=y
+CONFIG_BPF_SYSCALL=y
+CONFIG_NETFILTER_XT_MATCH_BPF=y
+CONFIG_NET_CLS_BPF=y
+CONFIG_BPF_JIT=y
+# Keep JIT_ALWAYS_ON disabled on Linux 4.9 to avoid breaking legacy/non-JITed
+# vendor netfilter/seccomp BPF programs during Android 11/12 bring-up.
+# CONFIG_BPF_JIT_ALWAYS_ON is not set
+
+# Android 11 / 12 Linux 4.9 Trade-Off Notes:
+# - Linux 4.9 implements cgroup v1 freezer + partial cgroup v2 hierarchy,
+#   lacking Linux 5.2+ native cgroup v2 freezer (cgroup.freeze) and newer
+#   BPF_PROG_TYPE_CGROUP_SOCK_ADDR / ringbuf helpers used by Android 12+ netd
+#   and ActivityManager cached-app freezer.
+# - LineageOS 22.2 backports PSI and core cgroup/BPF patches sufficient for
+#   Android 12 boot, but cached-app freezing (`persist.device_config.activity_manager_native_boot.use_freezer=false`)
+#   and non-fatal bpfloader fallback should be expected on 4.9.337.
+
+# ==============================================================================
+# 4. Binder IPC, Storage, DM-Verity & File-Based Encryption (FBE)
+# ==============================================================================
+# Already enabled in lineageos_judyln_defconfig:
+#   CONFIG_ANDROID_BINDER_IPC=y, CONFIG_DM_VERITY=y, CONFIG_DM_VERITY_FEC=y,
+#   CONFIG_EXT4_FS=y, CONFIG_EXT4_FS_SECURITY=y, CONFIG_EXT4_ENCRYPTION=y,
+#   CONFIG_EXT4_FS_ENCRYPTION=y, CONFIG_EXT4_FS_ICE_ENCRYPTION=y,
+#   CONFIG_F2FS_FS=y, CONFIG_F2FS_FS_SECURITY=y, CONFIG_F2FS_FS_ENCRYPTION=y,
+#   CONFIG_OVERLAY_FS=y
+CONFIG_ANDROID_BINDER_IPC=y
+CONFIG_DM_VERITY=y
+CONFIG_DM_VERITY_FEC=y
+CONFIG_EXT4_FS=y
+CONFIG_EXT4_FS_SECURITY=y
+CONFIG_EXT4_ENCRYPTION=y
+CONFIG_EXT4_FS_ENCRYPTION=y
+CONFIG_EXT4_FS_ICE_ENCRYPTION=y
+CONFIG_F2FS_FS=y
+CONFIG_F2FS_FS_SECURITY=y
+CONFIG_F2FS_FS_ENCRYPTION=y
+CONFIG_OVERLAY_FS=y

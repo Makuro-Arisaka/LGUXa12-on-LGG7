@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.lge.judyln.overlay"
+    android:versionCode="26"
+    android:versionName="1.0-judyln-r26">
+    <application android:hasCode="false" />
+    <overlay
+        android:targetPackage="com.lge"
+        android:isStatic="true"
+        android:priority="900" />
+</manifest>

@@ -1,0 +1,98 @@
+--- /var/tmp/lgg7_kernel_sdm845/drivers/mmc/core/sd.c.orig	2026-12-27 15:18:25.010615553 +0800
++++ /var/tmp/lgg7_kernel_sdm845/drivers/mmc/core/sd.c	2026-12-27 23:45:00.818611745 +0800
+@@ -593,8 +593,11 @@
+ 
+ 	if (current_limit != SD_SET_CURRENT_NO_CHANGE) {
+ 		err = mmc_sd_switch(card, 1, 3, current_limit, status);
+-		if (err)
+-			return err;
++		if (err) {
++			pr_warn("%s: CMD6 set current limit (%d) failed (%d), keeping default 200mA\n",
++				mmc_hostname(card->host), current_limit, err);
++			return 0;
++		}
+ 
+ 		if (((status[15] >> 4) & 0x0F) != current_limit)
+ 			pr_warn("%s: Problem setting current limit!\n",
+@@ -1145,6 +1148,18 @@
+ 				goto free_card;
+ 
+ 			mmc_set_bus_width(host, MMC_BUS_WIDTH_4);
++			{
++				u32 *probe_ssr = kmalloc(sizeof(card->raw_ssr), GFP_KERNEL);
++				if (probe_ssr) {
++					err = mmc_app_sd_status(card, probe_ssr);
++					kfree(probe_ssr);
++					if (err) {
++						pr_warn("%s: 4-bit data probe failed (%d), falling back\n",
++							mmc_hostname(host), err);
++						goto free_card;
++					}
++				}
++			}
+ 		}
+ 	}
+ 
+@@ -1518,24 +1533,46 @@
+ 	 * Detect and init the card.
+ 	 */
+ #ifdef CONFIG_MMC_PARANOID_SD_INIT
+-	retries = 5;
+-	while (retries) {
+-		err = mmc_sd_init_card(host, rocr, NULL);
+-		if (err) {
+-			retries--;
+-			mmc_power_off(host);
+-			usleep_range(5000, 5500);
+-			mmc_power_up(host, rocr);
+-			mmc_select_voltage(host, rocr);
+-			continue;
++	{
++		u32 orig_caps = host->caps;
++
++		retries = 5;
++		while (retries) {
++			err = mmc_sd_init_card(host, rocr, NULL);
++			if (err) {
++				retries--;
++				if (retries == 3) {
++					host->caps &= ~(MMC_CAP_UHS_SDR12 |
++							MMC_CAP_UHS_SDR25 |
++							MMC_CAP_UHS_SDR50 |
++							MMC_CAP_UHS_DDR50 |
++							MMC_CAP_UHS_SDR104);
++					pr_warn("%s: UHS-I init failed, falling back to 3.3V High-Speed mode\n",
++						mmc_hostname(host));
++				} else if (retries == 2) {
++					host->caps &= ~MMC_CAP_4_BIT_DATA;
++					pr_warn("%s: 4-bit data failed, falling back to 1-bit High-Speed mode\n",
++						mmc_hostname(host));
++				} else if (retries == 1) {
++					host->caps &= ~MMC_CAP_SD_HIGHSPEED;
++					pr_warn("%s: High-Speed 1-bit failed, falling back to 25MHz 1-bit mode\n",
++						mmc_hostname(host));
++				}
++				mmc_power_off(host);
++				usleep_range(5000, 5500);
++				mmc_power_up(host, rocr);
++				mmc_select_voltage(host, rocr);
++				continue;
++			}
++			break;
+ 		}
+-		break;
+-	}
+ 
+-	if (!retries) {
+-		printk(KERN_ERR "%s: mmc_sd_init_card() failure (err = %d)\n",
+-		       mmc_hostname(host), err);
+-		goto err;
++		if (!retries) {
++			host->caps = orig_caps;
++			printk(KERN_ERR "%s: mmc_sd_init_card() failure (err = %d)\n",
++			       mmc_hostname(host), err);
++			goto err;
++		}
+ 	}
+ #else
+ 	err = mmc_sd_init_card(host, rocr, NULL);

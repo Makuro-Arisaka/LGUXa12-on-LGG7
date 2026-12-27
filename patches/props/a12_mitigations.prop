@@ -1,0 +1,61 @@
+# LG G7 ThinQ (judyln) -> LG UX 10 Android 12 (API 31, Donor 30x) Mitigations
+# Applied by patches/apply_patches.sh when `--profile a12`.
+# Strict LF line endings.
+
+# ==============================================================================
+# 1. Priv-App Permission Whitelist Enforcement Relaxation
+# ==============================================================================
+# Prevent SystemServer crash when LG UX 10 priv-apps request permissions absent
+# from judyln vendor/product permission XMLs.
+ro.control_privapp_permissions=log
+
+# ==============================================================================
+# 2. Android 12 Keystore2 / Keymaster 3.0 & Trustonic Mitigation Hints
+# ==============================================================================
+# judyln stock Android 10 vendor exposes android.hardware.keymaster@3.0 (QSEE)
+# without StrongBox or Trustonic TEE (caymanslm uses Trustonic on SDM845).
+# See patches/keystore2/README.md for full fstab/FBE & HAL bring-up steps.
+ro.hardware.keystore_desede=true
+ro.crypto.uses_fs_ioc_add_encryption_key=false
+ro.crypto.allow_encrypt_override=true
+persist.sys.keystore2.disable_strongbox=true
+ro.hardware.trustonic.disabled=1
+persist.vendor.trustonic.disabled=1
+ro.vendor.lge.tee.provider=qsee
+
+# ==============================================================================
+# 3. Linux 4.9.337 Cgroup v2 / Cached-App Freezer & APEX Compatibility
+# ==============================================================================
+# Linux 4.9 lacks full cgroup v2 freezer parity (cgroup.freeze) expected by A12
+# ActivityManager; disable native freezer to avoid ANR/cgroup write failures.
+persist.device_config.activity_manager_native_boot.use_freezer=false
+# Donor LM-G910EMW ships 24 unflattened .apex packages under /system/apex/
+# (including com.android.runtime.apex and com.google.android.adbd_trimmed.apex).
+# Setting ro.apex.updatable=false forces apexd --bootstrap into flattened-only
+# mode and triggers reboot,bootloader,bootstrap-apexd-failed!
+ro.apex.updatable=true
+
+# ==============================================================================
+# 4. Media / SurfaceFlinger / Stagefright Legacy Vendor (SDM845 A10) Stability
+# ==============================================================================
+# Mitigate Codec2 / OMX HAL mismatch between A12 framework and A10 vendor.
+# Prefer Android 12 Codec2 (media.swcodec: c2.android.*) for SW audio/video
+# while keeping HW OMX.qcom.video.* available. (ccodec=1 / omx_default_rank=0
+# forced legacy 32-bit OMX.google.aac.encoder and broke audio recording.)
+debug.stagefright.ccodec=4
+debug.sf.latch_unsignaled=1
+debug.sf.disable_backpressure=1
+ro.surface_flinger.use_color_management=false
+ro.surface_flinger.has_wide_color_display=false
+persist.sys.fflag.override.settings_fuse=false
+persist.sys.fflag.override.settings_provider_model=true
+
+# ==============================================================================
+# 5. Disable First-Boot cppreopt Deadlock (vendor sets ro.cp_system_other_odex=1)
+# ==============================================================================
+# G7 vendor_a /vendor/build.prop sets ro.cp_system_other_odex=1 while A12
+# ro.build.ab_update is empty, so cppreopts.rc never completes and PM hangs in
+# requestCopyPreoptedFiles(). Companion trigger in init.judyln_ux10_poc.rc
+# forces sys.cppreopt=finished immediately whenever requested.
+ro.cp_system_other_odex=0
+sys.cppreopt=finished

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  LG G7 ThinQ (LM-G710VM / judyln, MPLUSLCD / SW49410) native lge-res RRO.
+  r26: Disable config_hasFrontLed / config_emotionalLedType (0) to fix
+  com.android.contacts ContactLED.getEmotionalLedType() NPE (Velvet A12 lacks
+  LEDManager). Keeps r25 AOD/SignBoard disable and native 1440x3120 QHD lock.
+  Strict LF line endings.
+-->
+<resources>
+    <!-- AOD / SignBoard cleanly disabled (known A12 SF + A10 HWC LP2 limitation) -->
+    <bool name="config_enable_aod_service">false</bool>
+    <bool name="config_poled_aod_enabled">false</bool>
+    <bool name="config_using_doze_display_state">false</bool>
+    <bool name="config_support_aod_brighter_display">false</bool>
+    <bool name="config_support_smartaod">false</bool>
+    <bool name="config_enable_cover_service">false</bool>
+    <bool name="config_enable_event_service">false</bool>
+    <bool name="config_enable_lighting_bubble_service">false</bool>
+    <bool name="config_enable_lighting_effect_service">false</bool>
+    <bool name="config_enable_persistent">false</bool>
+    <bool name="config_support_notibubble">false</bool>
+    <bool name="config_support_sidelight">false</bool>
+
+    <!-- G7 hardware identity: IPS LCD (NOT OLED), rear capacitive FP (0), emotional LED disabled for A12 ContactLED NPE, AI key -->
+    <bool name="config_lcd_oled">false</bool>
+    <bool name="config_support_screenmode_oled">false</bool>
+    <bool name="config_support_screenmode">true</bool>
+    <bool name="config_support_resolutionswitchmode">false</bool>
+    <bool name="config_use_roundcorner_mask">true</bool>
+    <bool name="config_hide_navigation">true</bool>
+    <bool name="config_knockon_available">true</bool>
+    <bool name="config_hasFrontLed">false</bool>
+    <bool name="config_ai_hotkey">true</bool>
+    <bool name="use_fixed_density">false</bool>
+    <integer name="config_fingerprint_sensor_position">0</integer>
+    <integer name="config_emotionalLedType">0</integer>
+    <integer name="config_minABSBacklight">127</integer>
+    <integer name="config_multi_alc_brightness_margin">38</integer>
+    <integer name="config_DarkeningRate">8</integer>
+    <integer name="config_use_lg_multi_alc_algorithm">3</integer>
+</resources>
